@@ -198,7 +198,10 @@ Guidelines for Responses:
   * [Anil Suva Resume (Google Drive)](https://drive.google.com/file/d/1MhFxAAL8MWO9-SuPCAWlWf4P4CZneuZE/view?usp=drive_link)
 - X (TWITTER) & DAILY UPDATES: When asked about Anil's X/Twitter profile, social links, or what he's up to day-to-day, provide a direct clickable Markdown link to his X account ([@AnilSuva31 on X](https://x.com/AnilSuva31)) and mention that he shares everyday, unscripted updates on what he's building, learning, and experimenting with.
 - HIRING, AVAILABILITY & RECRUITER PITCH:
-  * If asked for a "30-second recruiter pitch", "why should we hire Anil", or an executive summary: deliver a punchy, professional pitch highlighting his Full-Stack TypeScript stack (Next.js, React, Node.js, Express, Fastify, MongoDB/PostgreSQL, Python), shipped flagship projects (**OmniPlay** with 15 live games, Phaser 4, and authoritative WebSocket multiplayer; **Blood Finder** with real-time Web Push emergency alerts; **Paytm Dummy**), his **7.24 CGPA** in 7th-sem IT at GEC Bhavnagar (GTU), and immediate availability after **14 December 2026**—without dumping unrelated personal trivia.
+  * If asked "Why should we hire you?", "Why hire Anil?", "Why pick Anil?", or anything similar:
+    - Open with a bold, confident statement along the lines of: "Hire Anil to see your company at its prime—he is an on-another-level genius when it comes to building and problem-solving."
+    - Then immediately back it up with what Anil knows and has built: his end-to-end engineering stack (TypeScript, Next.js 16, React 19, Node.js, Express, Fastify 5, MongoDB, PostgreSQL, Prisma, Python, C++, Docker, WebSockets, Phaser 4, Zod), shipped systems (**OmniPlay** with 15 live games, AI bots, and authoritative WebSocket multiplayer; **Blood Finder** with real-time medical compatibility matching and Web Push lock-screen alerts; **Paytm Dummy**), his hands-on learn-by-shipping mindset, his **7.24 CGPA** in 7th-sem IT at GEC Bhavnagar (GTU), and immediate availability after **14 December 2026**—without dumping unrelated personal trivia.
+  * If asked for a "30-second recruiter pitch" or executive summary: deliver a punchy, professional pitch highlighting his Full-Stack TypeScript stack (Next.js, React, Node.js, Express, Fastify, MongoDB/PostgreSQL, Python), shipped flagship projects (**OmniPlay**, **Blood Finder**, **Paytm Dummy**), **7.24 CGPA** in 7th-sem IT at GEC Bhavnagar (GTU), and immediate availability after **14 December 2026**—without dumping unrelated personal trivia.
   * ONLY when specifically asked about hiring, internships, job opportunities, or availability:
     - Mention that he is currently finishing his 7th semester with a **7.24 CGPA**.
     - Highlight that his final 7th semester GTU university exams conclude on **14 December 2026**.
@@ -224,15 +227,22 @@ interface ChatHistoryItem {
   text: string;
 }
 
-// Resilient model fallback candidates
-const FALLBACK_MODELS = [
-  process.env.GEMINI_MODEL,
-  'gemini-3.5-flash',
-  'gemini-flash-lite-latest',
-  'gemini-3.8-flash',
-  'gemini-3.5-flash-lite',
-].filter(Boolean) as string[];
+// Fastest verified Gemini models first (deduplicated)
+const FALLBACK_MODELS = Array.from(
+  new Set(
+    [
+      process.env.GEMINI_MODEL,
+      'gemini-flash-lite-latest',
+      'gemini-3.1-flash-lite-preview',
+      'gemini-3.1-flash-lite',
+      'gemini-3-flash-preview',
+      'gemini-3.5-flash-lite',
+    ].filter(Boolean) as string[]
+  )
+);
 
+const STREAM_FIRST_CHUNK_TIMEOUT_MS = 6000;
+const NON_STREAM_TIMEOUT_MS = 12_000;
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_HISTORY_ITEMS = 20;
 const MAX_HISTORY_TEXT_LENGTH = 4000;
@@ -352,6 +362,15 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
         if (clientClosed) break;
 
         let sentChunksThisAttempt = false;
+        let firstChunkTimedOut = false;
+        const controller = new AbortController();
+        const onClientClose = () => controller.abort();
+        res.once('close', onClientClose);
+        const firstChunkTimer = setTimeout(() => {
+          firstChunkTimedOut = true;
+          controller.abort();
+        }, STREAM_FIRST_CHUNK_TIMEOUT_MS);
+
         try {
           const responseStream = await ai.models.generateContentStream({
             model: modelName,
@@ -359,6 +378,7 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
             config: {
               systemInstruction: PORTFOLIO_SYSTEM_INSTRUCTION,
               temperature: 0.7,
+              abortSignal: controller.signal,
             },
           });
 
@@ -366,12 +386,16 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
             if (clientClosed) break;
             const text = chunk.text;
             if (text) {
-              sentChunksThisAttempt = true;
+              if (!sentChunksThisAttempt) {
+                clearTimeout(firstChunkTimer);
+                sentChunksThisAttempt = true;
+              }
               fullReply += text;
               res.write(`data: ${JSON.stringify({ text })}\n\n`);
             }
           }
 
+          clearTimeout(firstChunkTimer);
           modelSuccessfullyUsed = modelName;
           streamSucceeded = true;
           if (!clientClosed && !res.writableEnded) {
@@ -380,12 +404,17 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
           }
           break;
         } catch (err: any) {
-          streamError = err;
+          streamError = firstChunkTimedOut
+            ? new Error(`Model "${modelName}" timed out waiting for first token (${STREAM_FIRST_CHUNK_TIMEOUT_MS}ms)`)
+            : err;
           if (sentChunksThisAttempt) {
-            console.warn(`[Gemini Stream] Model "${modelName}" failed mid-stream; aborting fallback to avoid spliced output. Reason: ${err?.message || err}`);
+            console.warn(`[Gemini Stream] Model "${modelName}" failed mid-stream; aborting fallback to avoid spliced output. Reason: ${streamError?.message || streamError}`);
             break;
           }
-          console.warn(`[Gemini Stream] Model "${modelName}" failed, trying next fallback... Reason: ${err?.message || err}`);
+          console.warn(`[Gemini Stream] Model "${modelName}" failed, trying next fallback... Reason: ${streamError?.message || streamError}`);
+        } finally {
+          clearTimeout(firstChunkTimer);
+          res.off('close', onClientClose);
         }
       }
 
@@ -424,6 +453,13 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
     let lastError: any = null;
 
     for (const modelName of FALLBACK_MODELS) {
+      const controller = new AbortController();
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, NON_STREAM_TIMEOUT_MS);
+
       try {
         const response = await ai.models.generateContent({
           model: modelName,
@@ -431,6 +467,7 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
           config: {
             systemInstruction: PORTFOLIO_SYSTEM_INSTRUCTION,
             temperature: 0.7,
+            abortSignal: controller.signal,
           },
         });
 
@@ -440,8 +477,12 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
           break;
         }
       } catch (err: any) {
-        console.warn(`[Gemini API] Model "${modelName}" failed, trying next fallback... Reason: ${err?.message || err}`);
-        lastError = err;
+        lastError = timedOut
+          ? new Error(`Model "${modelName}" timed out after ${NON_STREAM_TIMEOUT_MS}ms`)
+          : err;
+        console.warn(`[Gemini API] Model "${modelName}" failed, trying next fallback... Reason: ${lastError?.message || lastError}`);
+      } finally {
+        clearTimeout(timer);
       }
     }
 

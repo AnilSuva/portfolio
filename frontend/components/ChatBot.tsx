@@ -286,6 +286,53 @@ export default function ChatBot() {
 
       const contentType = res.headers.get("content-type") || "";
 
+      const runTypewriterLoop = async (botMessageId: string) => {
+        while (
+          isStreamingRef.current ||
+          currentDisplayedRef.current.length < streamTargetRef.current.length
+        ) {
+          if (currentDisplayedRef.current.length < streamTargetRef.current.length) {
+            const remaining = streamTargetRef.current.slice(
+              currentDisplayedRef.current.length
+            );
+            const wordsToGrab =
+              remaining.length > 260
+                ? 8
+                : remaining.length > 100
+                ? 4
+                : remaining.length > 35
+                ? 2
+                : 1;
+            let chunkToAdd = "";
+            let tempSlice = remaining;
+
+            for (let i = 0; i < wordsToGrab; i++) {
+              const match = tempSlice.match(/^(\s*\S+|\s+)/);
+              if (match) {
+                chunkToAdd += match[0];
+                tempSlice = tempSlice.slice(match[0].length);
+              } else {
+                break;
+              }
+            }
+
+            currentDisplayedRef.current += chunkToAdd;
+            const textToDisplay = currentDisplayedRef.current;
+
+            setMessages((prev) =>
+              prev.map((msg) =>
+                msg.id === botMessageId ? { ...msg, text: textToDisplay } : msg
+              )
+            );
+
+            const delay = wordsToGrab >= 4 ? 8 : wordsToGrab > 1 ? 10 : 12;
+            await new Promise((resolve) => setTimeout(resolve, delay));
+          } else {
+            await new Promise((resolve) => setTimeout(resolve, 10));
+          }
+        }
+      };
+
       // Check if response is streaming SSE
       if (contentType.includes("text/event-stream") && res.body) {
         const botMessageId = createMessageId("bot");
@@ -296,7 +343,7 @@ export default function ChatBot() {
           timestamp: getFormattedTime(),
         };
 
-        // Add empty bot message and start word-by-word streaming animation
+        // Add empty bot message and start snappy streaming animation
         setMessages((prev) => [...prev, botMessage]);
         setIsLoading(false);
         setStreamingMessageId(botMessageId);
@@ -305,42 +352,7 @@ export default function ChatBot() {
         currentDisplayedRef.current = "";
         isStreamingRef.current = true;
 
-        // Smooth word-by-word / line-by-line typewriter animation runner
-        const typewriterRunner = (async () => {
-          while (isStreamingRef.current || currentDisplayedRef.current.length < streamTargetRef.current.length) {
-            if (currentDisplayedRef.current.length < streamTargetRef.current.length) {
-              const remaining = streamTargetRef.current.slice(currentDisplayedRef.current.length);
-              const wordsToGrab = remaining.length > 200 ? 3 : remaining.length > 80 ? 2 : 1;
-              let chunkToAdd = "";
-              let tempSlice = remaining;
-
-              for (let i = 0; i < wordsToGrab; i++) {
-                const match = tempSlice.match(/^(\s*\S+|\s+)/);
-                if (match) {
-                  chunkToAdd += match[0];
-                  tempSlice = tempSlice.slice(match[0].length);
-                } else {
-                  break;
-                }
-              }
-
-              currentDisplayedRef.current += chunkToAdd;
-              const textToDisplay = currentDisplayedRef.current;
-
-              setMessages((prev) =>
-                prev.map((msg) =>
-                  msg.id === botMessageId ? { ...msg, text: textToDisplay } : msg
-                )
-              );
-
-              const delay = wordsToGrab > 1 ? 12 : 25;
-              await new Promise((resolve) => setTimeout(resolve, delay));
-            } else {
-              // Wait for next network chunk
-              await new Promise((resolve) => setTimeout(resolve, 30));
-            }
-          }
-        })();
+        const typewriterRunner = runTypewriterLoop(botMessageId);
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -404,7 +416,7 @@ export default function ChatBot() {
           }
         }
       } else {
-        // Fallback for standard JSON response with smooth typewriter animation
+        // Fallback for standard JSON response
         const data = await res.json();
         const fullReply = data.reply || "I didn't receive a response. Please try again.";
         const botMessageId = createMessageId("bot");
@@ -424,34 +436,7 @@ export default function ChatBot() {
         currentDisplayedRef.current = "";
         isStreamingRef.current = false;
 
-        while (currentDisplayedRef.current.length < streamTargetRef.current.length) {
-          const remaining = streamTargetRef.current.slice(currentDisplayedRef.current.length);
-          const wordsToGrab = remaining.length > 200 ? 3 : remaining.length > 80 ? 2 : 1;
-          let chunkToAdd = "";
-          let tempSlice = remaining;
-
-          for (let i = 0; i < wordsToGrab; i++) {
-            const match = tempSlice.match(/^(\s*\S+|\s+)/);
-            if (match) {
-              chunkToAdd += match[0];
-              tempSlice = tempSlice.slice(match[0].length);
-            } else {
-              break;
-            }
-          }
-
-          currentDisplayedRef.current += chunkToAdd;
-          const textToDisplay = currentDisplayedRef.current;
-
-          setMessages((prev) =>
-            prev.map((msg) =>
-              msg.id === botMessageId ? { ...msg, text: textToDisplay } : msg
-            )
-          );
-
-          const delay = wordsToGrab > 1 ? 12 : 25;
-          await new Promise((resolve) => setTimeout(resolve, delay));
-        }
+        await runTypewriterLoop(botMessageId);
 
         setStreamingMessageId(null);
       }
