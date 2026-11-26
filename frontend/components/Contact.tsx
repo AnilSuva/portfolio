@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { personalInfo } from "@/data/portfolio";
-import { Mail, Send, CheckCircle, AlertCircle } from "lucide-react";
+import { XIcon } from "@/components/Icons";
+import { Mail, Send, CheckCircle, AlertCircle, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function Contact() {
@@ -13,19 +14,45 @@ export default function Contact() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const showToast = (message: string, type: "success" | "error") => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToast({ message, type });
-    setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToast(null);
+      toastTimerRef.current = null;
     }, 5000);
   };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedMessage = formData.message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
+      showToast("Please fill in your name, email, and message.", "error");
+      return;
+    }
+
     setIsSubmitting(true);
-    
+
     try {
+      const accessKey =
+        process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "01979f2a-d6c7-429a-94d0-c12c37ae4c10";
+
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
@@ -33,23 +60,29 @@ export default function Contact() {
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: "01979f2a-d6c7-429a-94d0-c12c37ae4c10", 
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
+          access_key: accessKey,
+          name: trimmedName,
+          email: trimmedEmail,
+          message: trimmedMessage,
         }),
       });
 
-      const result = await response.json();
-      
-      if (result.success) {
+      const rawText = await response.text();
+      let result: { success?: boolean; message?: string } | null = null;
+      try {
+        result = JSON.parse(rawText);
+      } catch {
+        result = null;
+      }
+
+      if (response.ok && result?.success) {
         showToast("Message sent successfully!", "success");
         setFormData({ name: "", email: "", message: "" });
       } else {
-        showToast("Something went wrong. Please try again.", "error");
+        showToast(result?.message || "Something went wrong. Please try again.", "error");
       }
     } catch {
-        showToast("Error sending message.", "error");
+      showToast("Error sending message.", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -93,8 +126,33 @@ export default function Contact() {
                 </div>
               </a>
 
+              <a
+                href={personalInfo.xAccount.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-start gap-6 p-6 rounded-xl bg-zinc-900/30 border border-zinc-800/80 hover:border-emerald-500/30 transition-all duration-300"
+              >
+                <div className="w-12 h-12 shrink-0 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 group-hover:bg-emerald-500/10 group-hover:text-emerald-400 group-hover:border-emerald-500/20 transition-all duration-300">
+                  <XIcon className="w-5 h-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <h3 className="text-zinc-500 text-xs font-mono uppercase tracking-wider">
+                      X (Twitter) · {personalInfo.xAccount.handle}
+                    </h3>
+                    <ArrowUpRight className="w-4 h-4 shrink-0 text-zinc-500 group-hover:text-emerald-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  </div>
+                  <p className="text-zinc-200 font-medium mb-1">
+                    {personalInfo.xAccount.cardTitle}
+                  </p>
+                  <p className="text-zinc-400 text-sm font-light leading-relaxed">
+                    {personalInfo.xAccount.cardDescription}
+                  </p>
+                </div>
+              </a>
+
               <div className="flex gap-4">
-                {personalInfo.socials.filter(s => s.name !== 'Email').map((social, index) => {
+                {personalInfo.socials.filter(s => s.name !== 'Email' && s.name !== 'X').map((social, index) => {
                   const Icon = social.icon;
                   return (
                     <a
@@ -178,15 +236,17 @@ export default function Contact() {
       </div>
 
       {/* Premium Toast Notification */}
-      <div 
+      <div
+        role="status"
+        aria-live="polite"
         className={cn(
-          "fixed bottom-8 right-8 z-50 flex items-center gap-3 px-6 py-4 rounded-lg border shadow-2xl transition-all duration-500",
-          toast 
-            ? "translate-y-0 opacity-100" 
-            : "translate-y-12 opacity-0 pointer-events-none",
-          toast?.type === "success" 
-            ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" 
-            : "bg-red-500/10 border-red-500/20 text-red-400"
+          "fixed top-20 right-4 sm:right-8 z-50 flex items-center gap-3 px-6 py-4 rounded-lg border bg-zinc-950/95 backdrop-blur-md shadow-2xl transition-all duration-500",
+          toast
+            ? "translate-y-0 opacity-100"
+            : "-translate-y-4 opacity-0 pointer-events-none",
+          toast?.type === "success"
+            ? "border-emerald-500/30 text-emerald-400"
+            : "border-red-500/30 text-red-400"
         )}
       >
         {toast?.type === "success" ? <CheckCircle className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}

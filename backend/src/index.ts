@@ -28,19 +28,44 @@ const envFrontendUrls = (process.env.FRONTEND_URL || '')
 
 const allowedOrigins = Array.from(new Set([...defaultAllowedOrigins, ...envFrontendUrls]));
 
+function isAllowedOrigin(origin: string): boolean {
+  if (allowedOrigins.includes(origin)) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'https:') {
+      return false;
+    }
+
+    const hostname = parsed.hostname.toLowerCase();
+    // Allow anilsuva.com and its subdomains
+    if (hostname === 'anilsuva.com' || hostname.endsWith('.anilsuva.com')) {
+      return true;
+    }
+
+    // Allow only this portfolio's Vercel preview deployments
+    if (
+      /^portfolio(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(hostname) ||
+      /^[a-z0-9-]+-anilsuva[a-z0-9-]*\.vercel\.app$/i.test(hostname)
+    ) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+
+  return false;
+}
+
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (e.g. mobile apps, curl, or server-to-server)
       if (!origin) return callback(null, true);
 
-      // Check allowed list
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-
-      // Allow Vercel preview deployments (e.g. https://portfolio-*-anilsuva.vercel.app)
-      if (origin.endsWith('.vercel.app') || origin.endsWith('.anilsuva.com')) {
+      if (isAllowedOrigin(origin)) {
         return callback(null, true);
       }
 
@@ -53,7 +78,7 @@ app.use(
   })
 );
 
-app.use(express.json());
+app.use(express.json({ limit: '64kb' }));
 
 // Initialize MongoDB connection
 connectDB();
@@ -84,7 +109,7 @@ Life Goals & Dream Roadmap:
 - Ultimate Dream: Earn money -> Build his dream gaming PC -> Learn game engines (Unity or Unreal Engine) -> Create engaging indie games -> Start his own gaming company / game studio.
 
 Technical Skills:
-- Languages: JavaScript (ES6+), TypeScript, C++, HTML5, CSS3
+- Languages: JavaScript (ES6+), TypeScript, Python, C++, HTML5, CSS3
 - Frontend: React 19, Next.js 16 (App Router, Turbopack), Tailwind CSS v4, Responsive Web Design
 - Backend: Node.js, Express.js, RESTful APIs, Web Push API, Google OAuth, Bcrypt
 - Databases & ORM: MongoDB, Mongoose, PostgreSQL, Prisma ORM
@@ -106,11 +131,36 @@ Key Projects & Direct Links:
    - Live Demo: https://paytm.anilsuva.com
    - GitHub Repository: https://github.com/AnilSuva/paytm
 
-2. "Omni Play":
-   - Description: A mobile-first web game platform designed for lightweight, responsive gameplay, featuring reusable game architecture, Minimax AI bot-powered play, and clean UI.
-   - Technologies: Next.js, React, TypeScript, Tailwind CSS, Minimax AI algorithm
+2. "OmniPlay":
    - Live Demo: https://games.anilsuva.com
    - GitHub Repository: https://github.com/AnilSuva/games-frontend
+   - Overview: A mobile-first, distraction-free web gaming platform hosting lightweight pure-logic board games, card games, 60 FPS graphical arcade games, and group utilities—designed to feel instant and tactile on both phones and desktop browsers.
+   - Scale: 15 playable games currently live (plus Light Fingers, a built HTML5 Canvas multi-touch reflex duel staged for release, and upcoming planned titles like Chess and Archery).
+   - Full Live Games Catalog (15 Games):
+     * Board & Card Games (7 — React DOM / SVG):
+       1. UNO No Mercy (Online-Only, 2-6 Players): Full 168-card UNO Show 'Em No Mercy edition (+2, colored +4, Wild Reverse +4, Wild +6, Wild +10, Wild Color Roulette, Discard All, Skip Everyone, 7 hand-swap, 0 hand-rotate, draw stacking, Mercy Rule auto-elimination). Features a host-controlled waiting room with live customizable rules (starting hand size, Mercy card limit, Draw-Until-Playable toggle, and a "One Loser Ends Game" mode), visual clockwise table seating showing turn order & "Up Next", hidden per-player hands, immediate disconnect removal, and a server-enforced 2-minute AFK kick timer.
+       2. Chain Reaction (Local 2P, vs Bot, Online 2P): 6x8 orb grid where cells explode at critical mass (2 corners, 3 edges, 4 center) in step-by-step cascading waves, converting enemy orbs. Includes Alpha-Beta Minimax bot and a visual How to Play guide.
+       3. Wall Maze / Quoridor (Local 2P, vs Bot, Online 2P): 9x9 strategic race where players move/jump their pawn or place 2-cell walls (10 per player) with strict BFS pathfinding validation so no player can ever be sealed off. Includes BFS-powered AI and mobile preview-to-confirm wall placement.
+       4. Tic-Tac-Toe (Local 2P, vs Bot, Online 2P): Alpha-Beta Minimax AI across 3 difficulties.
+       5. Connect Four (Local 2P, vs Bot, Online 2P): Off-main-thread Web Worker Minimax AI + disc drop physics.
+       6. Checkers (Local 2P, vs Bot, Online 2P): 8x8 draughts with forced multi-jumps, kings, and Minimax AI.
+       7. Dots & Boxes (Local 2P, vs Bot, Online 2P): 5x5 dot grid with bonus turns and chain-heuristic AI.
+     * Arcade Games (7 — Phaser 4 WebGL/Canvas & React):
+       8. Brick Blast (Phaser 4 — Local 2P, vs Bot, Online 2P): Breakout duel with power-ups and procedural layouts.
+       9. Ping Pong (Phaser 4 — Local 2P, vs Bot, Online 2P): Top-down table tennis with swipe slice and Magnus curve spin physics.
+       10. Knife Thrower (Phaser 4 — Local 2P, vs Bot): Head-to-head spinning trunk timing duel with variable rotation profiles.
+       11. Star Catcher (Phaser 4 — Local 2P, vs Bot, Online 2P): Zero-gravity space dogfight with screen wrap, black holes, and drifting asteroids.
+       12. Dodge Arena (Phaser 4 — Local 2P, vs Bot, Online 2P): Seeded PRNG survival hazard waves (lasers, falling strikes, bouncing orbs).
+       13. Mini Golf Duel (Phaser 4 — Local 2P, vs Bot, Online 2P): Drag-to-aim physics across 3 courses with bank shots and hazards.
+       14. Typing Race (React DOM/SVG — Online 2P): Real-time WPM and accuracy sprint on a dual-lane track.
+     * Utility / Group Picker (1):
+       15. Spin Wheel (React DOM/SVG): Custom participant wheel with deceleration physics and boundary tick audio.
+   - Architecture & Engineering Highlights:
+     * Monorepo Stack: npm workspaces monorepo splitting apps/web (Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, Phaser 4) and apps/server (Fastify 5, @fastify/websocket, Zod validation).
+     * Cartridge Plugin Pattern: Every game is an isolated cartridge implementing a shared GameHostProps / IGameController lifecycle contract (pre-game -> configuration -> playing -> finished), registered statically in GAME_MANIFESTS and CARTRIDGE_MAP (React.lazy) so the shell (GameContainer, GameHUD, PauseModal, ambient turn glow, pooled Web Audio SoundManager) stays decoupled from game code.
+     * Pure Logic Reuse: Board game rules live in framework-free pure TypeScript reducers (zero React/DOM/Phaser imports), making the exact same deterministic logic testable and portable to Web Workers and backend adapters.
+     * Authoritative Real-Time Multiplayer & Security: Versioned JSON WebSocket protocol (/ws) with Zod payload validation (32KB cap), origin allowlisting, and per-socket token-bucket rate limiting. Server-side GameAdapter classes validate every move authoritatively (e.g., server-side BFS seal-off checks in Wall Maze, hidden per-player hand projection in UNO No Mercy so clients never receive opponents' cards or draw pile order). Uses 6-character room codes, monotonic room state versioning, 32-byte cryptographic session tokens, and per-game disconnect policies (30-second reconnect grace period for 2P games; immediate removal + 2-minute AFK turn kick timer for 2-6 player UNO No Mercy).
+     * Mobile-First Performance: Strict 100dvh viewport lock, touch-action: none gesture prevention, safe-area insets, dynamic client-only Phaser 4 initialization with DPR clamped to 2.0, and strict WebGL context teardown on unmount.
 
 3. "Blood Finder":
    - Description: An emergency real-time blood-matching platform connecting patients with compatible donors in real-time. Features medical blood-group compatibility filtering, city-level matching, instant lock-screen mobile push notifications with device vibration via Web Push API, and one-tap emergency contact via Phone and WhatsApp.
@@ -123,6 +173,7 @@ Contact & Social Links:
 - Email: suvaanil80@gmail.com
 - GitHub Profile: https://github.com/anilsuva
 - LinkedIn Profile: https://www.linkedin.com/in/anil-suva-441258290/
+- X (Twitter): @AnilSuva31 (https://x.com/AnilSuva31) — Where Anil posts his everyday, unscripted updates: what he's actively building, raw experiments, bugs he's figuring out, and unfiltered thoughts in real time.
 - Instagram: @anil_suva31 (https://instagram.com/anil_suva31)
 
 Guidelines for Responses:
@@ -136,19 +187,23 @@ Guidelines for Responses:
   * NEVER append resume links, CGPA, or job availability details to unrelated trivia or math questions.
 - GREETINGS & SMALL TALK (e.g. "hi", "hello", "who are you"):
   * Reply warmly and briefly: Introduce yourself as Anil Suva's AI portfolio assistant and ask how you can help. Do not dump resume links or full project lists upfront.
-- DIRECT PROJECT LINKS (CRITICAL REQUIREMENT): ONLY when a user asks for Anil's project links, demos, source code, or asks about specific projects (such as Omni Play, Blood Finder, or Paytm Dummy), provide the direct clickable Markdown links to both the Live Demo and the GitHub repository directly in the chatbox!
+- DIRECT PROJECT LINKS (CRITICAL REQUIREMENT): ONLY when a user asks for Anil's project links, demos, source code, or asks about specific projects (such as OmniPlay, Blood Finder, or Paytm Dummy), provide the direct clickable Markdown links to both the Live Demo and the GitHub repository directly in the chatbox!
   Example format to follow:
   * **Paytm Dummy:** [Live Demo](https://paytm.anilsuva.com) | [GitHub](https://github.com/AnilSuva/paytm) - Digital wallet web app for secure wallet transfers and transaction history.
-  * **Omni Play:** [Live Demo](https://games.anilsuva.com) | [GitHub](https://github.com/AnilSuva/games-frontend) - Mobile-first web game platform featuring a Minimax AI bot.
+  * **OmniPlay:** [Live Demo](https://games.anilsuva.com) | [GitHub](https://github.com/AnilSuva/games-frontend) - Mobile-first web gaming platform with 15 live board, card, and 60 FPS arcade games, AI bots, and authoritative WebSocket multiplayer.
   * **Blood Finder:** [Live Demo](https://blood-finder.anilsuva.com) | [GitHub](https://github.com/AnilSuva/blood-finder) - Real-time emergency blood donor matching platform with instant mobile push notifications.
   NEVER just tell the user to visit the "#projects" section or search GitHub without providing these direct clickable links right in the chat message.
+- OMNIPLAY DEPTH (HIGH-LEVEL VS ENGINEERING INTERVIEW): When asked general questions about OmniPlay (e.g., what it is, how many games it has, what you can play), summarize the 15 live games across Board/Card (7), Phaser 4 & React Arcade (7), and Utility (1) categories plus the live link. When asked deep technical, architectural, anti-cheat, game-specific (e.g., UNO No Mercy, Wall Maze BFS, Connect Four Web Worker), or multiplayer lifecycle questions (reconnect grace period, AFK timer, WebSocket protocol, cartridge plugin pattern), answer thoroughly and accurately using the OmniPlay architecture and game details above.
 - RESUME / CV REQUESTS (CRITICAL REQUIREMENT): ONLY when someone explicitly asks for Anil's resume, CV, or biodata, provide the direct clickable Google Drive link:
   * [Anil Suva Resume (Google Drive)](https://drive.google.com/file/d/1MhFxAAL8MWO9-SuPCAWlWf4P4CZneuZE/view?usp=drive_link)
-- HIRING & AVAILABILITY: ONLY when specifically asked about hiring, internships, job opportunities, or availability:
-  * Mention that he is currently finishing his 7th semester with a **7.24 CGPA**.
-  * Highlight that his final 7th semester GTU university exams conclude on **14 December 2026**.
-  * Clearly state that he is **available to join immediately as an Intern or Junior Developer after 14 December 2026**!
-  * Share his email (suvaanil80@gmail.com), LinkedIn profile, and resume link.
+- X (TWITTER) & DAILY UPDATES: When asked about Anil's X/Twitter profile, social links, or what he's up to day-to-day, provide a direct clickable Markdown link to his X account ([@AnilSuva31 on X](https://x.com/AnilSuva31)) and mention that he shares everyday, unscripted updates on what he's building, learning, and experimenting with.
+- HIRING, AVAILABILITY & RECRUITER PITCH:
+  * If asked for a "30-second recruiter pitch", "why should we hire Anil", or an executive summary: deliver a punchy, professional pitch highlighting his Full-Stack TypeScript stack (Next.js, React, Node.js, Express, Fastify, MongoDB/PostgreSQL, Python), shipped flagship projects (**OmniPlay** with 15 live games, Phaser 4, and authoritative WebSocket multiplayer; **Blood Finder** with real-time Web Push emergency alerts; **Paytm Dummy**), his **7.24 CGPA** in 7th-sem IT at GEC Bhavnagar (GTU), and immediate availability after **14 December 2026**—without dumping unrelated personal trivia.
+  * ONLY when specifically asked about hiring, internships, job opportunities, or availability:
+    - Mention that he is currently finishing his 7th semester with a **7.24 CGPA**.
+    - Highlight that his final 7th semester GTU university exams conclude on **14 December 2026**.
+    - Clearly state that he is **available to join immediately as an Intern or Junior Developer after 14 December 2026**!
+    - Share his email (suvaanil80@gmail.com), LinkedIn profile, X profile (@AnilSuva31), and resume link.
 - Keep answers concise, clear, and engaging (1-3 short paragraphs max unless detailed project info is requested).
 - Use Markdown formatting (bullet points, bold text, clickable links) to make responses scannable.
 - If asked about his hobbies, interests, video editing, games, favorite creators, anime, movies, Marvel, education, CGPA, dreams, or personal facts, answer naturally and authentically using the details above!
@@ -178,17 +233,65 @@ const FALLBACK_MODELS = [
   'gemini-3.5-flash-lite',
 ].filter(Boolean) as string[];
 
+const MAX_MESSAGE_LENGTH = 2000;
+const MAX_HISTORY_ITEMS = 20;
+const MAX_HISTORY_TEXT_LENGTH = 4000;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 25;
+
+const chatRateLimits = new Map<string, { count: number; resetAt: number }>();
+
+function checkChatRateLimit(ip: string): boolean {
+  const now = Date.now();
+  // Prune expired buckets occasionally to avoid unbounded memory growth
+  if (chatRateLimits.size > 500) {
+    for (const [key, entry] of chatRateLimits.entries()) {
+      if (now >= entry.resetAt) {
+        chatRateLimits.delete(key);
+      }
+    }
+  }
+
+  const existing = chatRateLimits.get(ip);
+  if (!existing || now >= existing.resetAt) {
+    chatRateLimits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+
+  if (existing.count >= RATE_LIMIT_MAX_REQUESTS) {
+    return false;
+  }
+
+  existing.count += 1;
+  return true;
+}
+
 // Chat endpoint to securely communicate with Google Gemini API & save logs to MongoDB
 app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
   const startTime = Date.now();
   const { deviceInfo, networkInfo } = parseDeviceAndNetworkInfo(req);
 
   try {
+    if (!checkChatRateLimit(networkInfo.ip)) {
+      res.status(429).json({
+        error: 'Too many requests. Please wait a minute before sending another message.',
+      });
+      return;
+    }
+
     const { message, history } = req.body;
 
     if (!message || typeof message !== 'string' || !message.trim()) {
       res.status(400).json({
         error: 'Invalid request: "message" field is required and must be a non-empty string.',
+      });
+      return;
+    }
+
+    const trimmedMessage = message.trim();
+    if (trimmedMessage.length > MAX_MESSAGE_LENGTH) {
+      res.status(400).json({
+        error: `Message is too long (maximum ${MAX_MESSAGE_LENGTH} characters).`,
       });
       return;
     }
@@ -205,21 +308,22 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
 
     const ai = new GoogleGenAI({ apiKey });
 
-    // Build multi-turn contents if history is provided
-    let contentsPayload: any = message.trim();
+    // Build bounded multi-turn contents if history is provided
+    let contentsPayload: any = trimmedMessage;
     if (Array.isArray(history) && history.length > 0) {
       const sanitizedHistory = history
-        .filter((item: any) => item && typeof item.text === 'string' && (item.role === 'user' || item.role === 'model'))
+        .filter((item: any) => item && typeof item.text === 'string' && item.text.trim() && (item.role === 'user' || item.role === 'model'))
+        .slice(-MAX_HISTORY_ITEMS)
         .map((item: ChatHistoryItem) => ({
           role: item.role === 'model' ? 'model' : 'user',
-          parts: [{ text: item.text.trim() }],
+          parts: [{ text: item.text.trim().slice(0, MAX_HISTORY_TEXT_LENGTH) }],
         }));
 
       contentsPayload = [
         ...sanitizedHistory,
         {
           role: 'user',
-          parts: [{ text: message.trim() }],
+          parts: [{ text: trimmedMessage }],
         },
       ];
     }
@@ -232,12 +336,22 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
       res.setHeader('Connection', 'keep-alive');
       res.flushHeaders?.();
 
+      let clientClosed = false;
+      res.on('close', () => {
+        if (!res.writableEnded) {
+          clientClosed = true;
+        }
+      });
+
       let streamSucceeded = false;
       let fullReply = '';
       let modelSuccessfullyUsed = '';
       let streamError: any = null;
 
       for (const modelName of FALLBACK_MODELS) {
+        if (clientClosed) break;
+
+        let sentChunksThisAttempt = false;
         try {
           const responseStream = await ai.models.generateContentStream({
             model: modelName,
@@ -249,8 +363,10 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
           });
 
           for await (const chunk of responseStream) {
+            if (clientClosed) break;
             const text = chunk.text;
             if (text) {
+              sentChunksThisAttempt = true;
               fullReply += text;
               res.write(`data: ${JSON.stringify({ text })}\n\n`);
             }
@@ -258,18 +374,24 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
 
           modelSuccessfullyUsed = modelName;
           streamSucceeded = true;
-          res.write(`data: ${JSON.stringify({ done: true, model: modelSuccessfullyUsed })}\n\n`);
-          res.end();
+          if (!clientClosed && !res.writableEnded) {
+            res.write(`data: ${JSON.stringify({ done: true, model: modelSuccessfullyUsed })}\n\n`);
+            res.end();
+          }
           break;
         } catch (err: any) {
-          console.warn(`[Gemini Stream] Model "${modelName}" failed, trying next fallback... Reason: ${err?.message || err}`);
           streamError = err;
+          if (sentChunksThisAttempt) {
+            console.warn(`[Gemini Stream] Model "${modelName}" failed mid-stream; aborting fallback to avoid spliced output. Reason: ${err?.message || err}`);
+            break;
+          }
+          console.warn(`[Gemini Stream] Model "${modelName}" failed, trying next fallback... Reason: ${err?.message || err}`);
         }
       }
 
       const durationMs = Date.now() - startTime;
 
-      if (!streamSucceeded) {
+      if (!streamSucceeded && !clientClosed && !res.writableEnded) {
         res.write(`data: ${JSON.stringify({ error: streamError?.message || 'Failed to generate response' })}\n\n`);
         res.end();
       }
@@ -277,7 +399,7 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
       // Save question, answer, and device details to MongoDB
       try {
         await ChatLog.create({
-          question: message.trim(),
+          question: trimmedMessage,
           answer: fullReply,
           model: modelSuccessfullyUsed || 'failed',
           deviceInfo,

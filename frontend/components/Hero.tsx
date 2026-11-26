@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { personalInfo } from "@/data/portfolio";
-import { ArrowRight, Mail, Code2, Terminal, Database } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, Code2, Terminal, Database } from "lucide-react";
+import { XIcon } from "@/components/Icons";
 import OpenChatButton from "@/components/OpenChatButton";
 
 export default function Hero() {
@@ -60,8 +61,29 @@ export default function Hero() {
           <OpenChatButton />
         </div>
 
+        {/* Unscripted Everyday Updates on X */}
+        <a
+          href={personalInfo.xAccount.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group mt-7 inline-flex max-w-full items-center gap-3 px-4 py-2.5 rounded-xl sm:rounded-full bg-zinc-900/50 border border-zinc-800/80 hover:border-emerald-500/40 hover:bg-zinc-900/80 text-sm text-zinc-400 hover:text-zinc-200 transition-all duration-300"
+        >
+          <span className="relative flex h-2 w-2 shrink-0">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <XIcon className="w-3.5 h-3.5 shrink-0 text-zinc-300 group-hover:text-emerald-400 transition-colors" />
+          <span className="leading-snug">
+            {personalInfo.xAccount.heroText}{" "}
+            <span className="font-mono text-xs text-emerald-400 group-hover:underline underline-offset-4">
+              {personalInfo.xAccount.handle}
+            </span>
+          </span>
+          <ArrowUpRight className="w-4 h-4 shrink-0 text-zinc-500 group-hover:text-emerald-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+        </a>
+
         {/* Tech Stack Mini Display */}
-        <div className="mt-24 pt-8 border-t border-zinc-900/50 w-full flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="mt-16 pt-8 border-t border-zinc-900/50 w-full flex flex-col md:flex-row items-center justify-between gap-6">
            <span className="text-sm font-mono text-zinc-500 uppercase tracking-widest">Core Capabilities</span>
            <div className="flex flex-wrap items-center justify-center gap-8">
              <div className="flex items-center gap-2 text-zinc-400 hover:text-emerald-400 transition-colors duration-300 cursor-default">

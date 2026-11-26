@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   X,
   Send,
@@ -11,8 +11,11 @@ import {
   Minus,
   ArrowUpRight,
   Loader2,
+  Copy,
+  Check,
 } from "lucide-react";
 import { personalInfo } from "@/data/portfolio";
+import { PORTFOLIO_EVENTS, OpenChatDetail } from "@/lib/portfolioEvents";
 
 interface Message {
   id: string;
@@ -22,11 +25,23 @@ interface Message {
   isError?: boolean;
 }
 
-const QUICK_PROMPTS = [
-  "🚀 What are Anil's top projects?",
-  "🛠️ What tech stack does Anil use?",
-  "🎓 Tell me about Anil's education",
-  "📬 How can I contact Anil for work?",
+const RECRUITER_PROMPTS = [
+  {
+    label: "🎯 30-sec Recruiter Pitch",
+    prompt: "Give me a concise 30-second recruiter pitch on Anil's strengths and projects.",
+  },
+  {
+    label: "🕹️ OmniPlay 15-Game Architecture",
+    prompt: "Explain OmniPlay's cartridge plugin architecture, multiplayer anti-cheat, and 15-game lineup.",
+  },
+  {
+    label: "🛡️ Multiplayer Anti-Cheat & WS",
+    prompt: "How does OmniPlay prevent cheating and handle disconnects or AFK players in WebSocket multiplayer?",
+  },
+  {
+    label: "📄 Resume & Availability",
+    prompt: "Share Anil's resume link and internship or junior developer availability.",
+  },
 ];
 
 let counter = 0;
@@ -42,7 +57,7 @@ function getFormattedTime(): string {
 const INITIAL_MESSAGE: Message = {
   id: "welcome-msg",
   role: "model",
-  text: "Hi There!, you can ask questions about Anil's skills and projects.",
+  text: "Hi there! You can ask questions about Anil's skills and projects.",
   timestamp: "Just now",
 };
 
@@ -54,49 +69,163 @@ export default function ChatBot() {
   const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null);
   const [showNotificationBadge, setShowNotificationBadge] = useState(true);
   const [hasUnreadPrompt, setHasUnreadPrompt] = useState(true);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [mobileViewport, setMobileViewport] = useState<{
+    height: number;
+    top: number;
+  } | null>(null);
 
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const streamTargetRef = useRef("");
   const isStreamingRef = useRef(false);
   const currentDisplayedRef = useRef("");
+  const shouldAutoScrollRef = useRef(true);
+  const handleSendRef = useRef<(textToSend?: string) => void>(() => {});
 
-  const openChat = () => {
+  const openChat = useCallback(() => {
     setIsOpen(true);
     setShowNotificationBadge(false);
     setHasUnreadPrompt(false);
-  };
+  }, []);
+
+  const closeChat = useCallback(() => {
+    setIsOpen(false);
+    setMobileViewport(null);
+  }, []);
 
   const toggleChat = () => {
     if (!isOpen) {
       openChat();
     } else {
-      setIsOpen(false);
+      closeChat();
     }
   };
 
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+
+    const rafId = requestAnimationFrame(() => {
+      shouldAutoScrollRef.current = true;
       messagesEndRef.current?.scrollIntoView({ behavior: "auto" });
-      inputRef.current?.focus();
-    }
+      // Avoid auto-opening the virtual keyboard on mobile when the user first opens chat
+      if (window.innerWidth >= 640) {
+        inputRef.current?.focus();
+      }
+    });
+
+    return () => cancelAnimationFrame(rafId);
   }, [isOpen]);
 
   useEffect(() => {
-    if (isOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (!isOpen) return;
+
+    let wasMobileLocked = false;
+    let previousOverflow = "";
+
+    const lockBodyIfMobile = () => {
+      const isMobile = window.innerWidth < 640;
+      if (isMobile && !wasMobileLocked) {
+        previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        wasMobileLocked = true;
+      } else if (!isMobile && wasMobileLocked) {
+        document.body.style.overflow = previousOverflow;
+        wasMobileLocked = false;
+      }
+    };
+
+    const syncViewport = () => {
+      lockBodyIfMobile();
+
+      if (window.innerWidth >= 640) {
+        setMobileViewport(null);
+        return;
+      }
+
+      const vv = window.visualViewport;
+      if (vv) {
+        setMobileViewport({ height: vv.height, top: vv.offsetTop });
+      } else {
+        setMobileViewport({ height: window.innerHeight, top: 0 });
+      }
+
+      if (shouldAutoScrollRef.current) {
+        messagesEndRef.current?.scrollIntoView({ behavior: "auto" });
+      }
+    };
+
+    const vv = window.visualViewport;
+    vv?.addEventListener("resize", syncViewport);
+    vv?.addEventListener("scroll", syncViewport);
+    window.addEventListener("resize", syncViewport);
+    const rafId = requestAnimationFrame(syncViewport);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      vv?.removeEventListener("resize", syncViewport);
+      vv?.removeEventListener("scroll", syncViewport);
+      window.removeEventListener("resize", syncViewport);
+      if (wasMobileLocked) {
+        document.body.style.overflow = previousOverflow;
+      }
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        closeChat();
+      }
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [isOpen, closeChat]);
+
+  useEffect(() => {
+    if (isOpen && shouldAutoScrollRef.current) {
+      messagesEndRef.current?.scrollIntoView({
+        behavior: streamingMessageId ? "auto" : "smooth",
+      });
     }
   }, [messages, isLoading, isOpen, streamingMessageId]);
 
-  // Listen for global custom event to open chat from any component
+  const handleMessagesScroll = () => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    shouldAutoScrollRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  };
+
+  // Listen for global custom event to open chat (and optionally send a pre-seeded prompt)
   useEffect(() => {
-    const handleOpenChat = () => {
+    const handleOpenChat = (e: Event) => {
+      const customEvent = e as CustomEvent<OpenChatDetail | undefined>;
+      const seededPrompt = customEvent.detail?.prompt?.trim();
       openChat();
+      if (seededPrompt) {
+        setTimeout(() => {
+          handleSendRef.current(seededPrompt);
+        }, 50);
+      }
     };
 
-    window.addEventListener("open-portfolio-chat", handleOpenChat);
-    return () => window.removeEventListener("open-portfolio-chat", handleOpenChat);
-  }, []);
+    window.addEventListener(PORTFOLIO_EVENTS.openChat, handleOpenChat);
+    return () => window.removeEventListener(PORTFOLIO_EVENTS.openChat, handleOpenChat);
+  }, [openChat]);
+
+  const handleCopyMessage = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => {
+        setCopiedId((current) => (current === id ? null : current));
+      }, 1500);
+    } catch {
+      // Ignore clipboard failures on restricted contexts
+    }
+  };
 
   const handleSendMessage = async (textToSend?: string) => {
     const text = (textToSend || inputValue).trim();
@@ -109,6 +238,7 @@ export default function ChatBot() {
       timestamp: getFormattedTime(),
     };
 
+    shouldAutoScrollRef.current = true;
     // Add user message to state
     setMessages((prev) => [...prev, userMessage]);
     setInputValue("");
@@ -214,33 +344,64 @@ export default function ChatBot() {
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
+        let sseBuffer = "";
+        let streamErrorMsg: string | null = null;
+
+        const processSseLine = (rawLine: string) => {
+          const trimmed = rawLine.trim();
+          if (!trimmed.startsWith("data: ")) return;
+          try {
+            const parsed = JSON.parse(trimmed.substring(6));
+            if (typeof parsed.text === "string" && parsed.text) {
+              streamTargetRef.current += parsed.text;
+            }
+            if (typeof parsed.error === "string" && parsed.error) {
+              streamErrorMsg = parsed.error;
+            }
+          } catch {
+            // Ignore malformed SSE event payload
+          }
+        };
 
         try {
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
 
-            const chunk = decoder.decode(value, { stream: true });
-            const lines = chunk.split("\n");
+            sseBuffer += decoder.decode(value, { stream: true });
+            const lines = sseBuffer.split("\n");
+            sseBuffer = lines.pop() ?? "";
 
             for (const line of lines) {
-              const trimmed = line.trim();
-              if (trimmed.startsWith("data: ")) {
-                try {
-                  const parsed = JSON.parse(trimmed.substring(6));
-                  if (parsed.text) {
-                    streamTargetRef.current += parsed.text;
-                  }
-                } catch {
-                  // Ignore parse error on partial chunks
-                }
-              }
+              processSseLine(line);
             }
+          }
+
+          sseBuffer += decoder.decode();
+          if (sseBuffer.trim()) {
+            processSseLine(sseBuffer);
           }
         } finally {
           isStreamingRef.current = false;
           await typewriterRunner;
           setStreamingMessageId(null);
+
+          if (streamErrorMsg) {
+            const errText = streamErrorMsg;
+            setMessages((prev) =>
+              prev.map((msg) =>
+                msg.id === botMessageId
+                  ? {
+                      ...msg,
+                      text: streamTargetRef.current
+                        ? `${streamTargetRef.current}\n\n⚠️ *Response interrupted: ${errText}*`
+                        : `⚠️ **Could not connect**: ${errText}`,
+                      isError: true,
+                    }
+                  : msg
+              )
+            );
+          }
         }
       } else {
         // Fallback for standard JSON response with smooth typewriter animation
@@ -314,6 +475,10 @@ export default function ChatBot() {
     }
   };
 
+  useEffect(() => {
+    handleSendRef.current = handleSendMessage;
+  });
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -325,34 +490,47 @@ export default function ChatBot() {
     setMessages([INITIAL_MESSAGE]);
   };
 
-  // Safe markdown text parser for bold, inline code, and links
+  const isSafeHref = (href: string): boolean =>
+    href.startsWith("#") ||
+    href.startsWith("https://") ||
+    href.startsWith("http://") ||
+    href.startsWith("mailto:");
+
+  // Safe markdown text parser for headings, lists, bold, italic, inline code, and links
   const renderFormattedText = (content: string, isCurrentlyStreaming = false) => {
     const lines = content.split("\n");
 
     return (
       <>
         {lines.map((line, lineIdx) => {
-          // Check for bullet list
-          const isBullet = line.trim().startsWith("- ") || line.trim().startsWith("* ");
-          const cleanLine = isBullet ? line.trim().substring(2) : line;
+          const trimmedLine = line.trim();
+          const headingMatch = trimmedLine.match(/^#{1,3}\s+(.+)$/);
+          const numberedMatch = trimmedLine.match(/^(\d+)\.\s+(.+)$/);
+          const isBullet = trimmedLine.startsWith("- ") || trimmedLine.startsWith("* ");
 
-          // Parse bold **text**, inline code `code`, and links [text](url)
+          const cleanLine = headingMatch
+            ? headingMatch[1]
+            : numberedMatch
+            ? numberedMatch[2]
+            : isBullet
+            ? trimmedLine.substring(2)
+            : line;
+
+          // Parse links [text](url), bold **text**, italic *text*, and inline code `code`
           const parts: React.ReactNode[] = [];
           let remaining = cleanLine;
           let partIdx = 0;
 
           while (remaining.length > 0) {
-            // Match Markdown Link [text](url)
             const linkMatch = remaining.match(/\[([^\]]+)\]\(([^)]+)\)/);
-            // Match Bold **text**
             const boldMatch = remaining.match(/\*\*([^*]+)\*\*/);
-            // Match Inline Code `code`
+            const italicMatch = remaining.match(/(?<!\*)\*([^*]+)\*(?!\*)/);
             const codeMatch = remaining.match(/`([^`]+)`/);
 
-            // Find earliest match
             const matches = [
               linkMatch ? { type: "link", match: linkMatch, index: linkMatch.index! } : null,
               boldMatch ? { type: "bold", match: boldMatch, index: boldMatch.index! } : null,
+              italicMatch ? { type: "italic", match: italicMatch, index: italicMatch.index! } : null,
               codeMatch ? { type: "code", match: codeMatch, index: codeMatch.index! } : null,
             ].filter(Boolean) as { type: string; match: RegExpMatchArray; index: number }[];
 
@@ -364,7 +542,6 @@ export default function ChatBot() {
             matches.sort((a, b) => a.index - b.index);
             const earliest = matches[0];
 
-            // Add text before match
             if (earliest.index > 0) {
               parts.push(<span key={partIdx++}>{remaining.substring(0, earliest.index)}</span>);
             }
@@ -374,6 +551,12 @@ export default function ChatBot() {
                 <strong key={partIdx++} className="font-semibold text-zinc-100">
                   {earliest.match[1]}
                 </strong>
+              );
+            } else if (earliest.type === "italic") {
+              parts.push(
+                <em key={partIdx++} className="italic text-zinc-300">
+                  {earliest.match[1]}
+                </em>
               );
             } else if (earliest.type === "code") {
               parts.push(
@@ -385,29 +568,50 @@ export default function ChatBot() {
                 </code>
               );
             } else if (earliest.type === "link") {
-              const href = earliest.match[2];
-              const isInternalSection = href.startsWith("#");
+              const href = earliest.match[2].trim();
+              if (!isSafeHref(href)) {
+                parts.push(<span key={partIdx++}>{earliest.match[1]}</span>);
+              } else {
+                const isInternalSection = href.startsWith("#");
 
-              parts.push(
-                <a
-                  key={partIdx++}
-                  href={href}
-                  target={isInternalSection ? "_self" : "_blank"}
-                  rel={isInternalSection ? undefined : "noopener noreferrer"}
-                  onClick={() => {
-                    if (isInternalSection) {
-                      if (window.innerWidth < 640) setIsOpen(false);
-                    }
-                  }}
-                  className="inline-flex items-center gap-0.5 text-emerald-400 hover:text-emerald-300 underline underline-offset-2 font-medium"
-                >
-                  {earliest.match[1]}
-                  {!isInternalSection && <ArrowUpRight className="w-3 h-3 inline" />}
-                </a>
-              );
+                parts.push(
+                  <a
+                    key={partIdx++}
+                    href={href}
+                    target={isInternalSection ? "_self" : "_blank"}
+                    rel={isInternalSection ? undefined : "noopener noreferrer"}
+                    onClick={() => {
+                      if (isInternalSection && window.innerWidth < 640) {
+                        closeChat();
+                      }
+                    }}
+                    className="inline-flex items-center gap-0.5 text-emerald-400 hover:text-emerald-300 underline underline-offset-2 font-medium"
+                  >
+                    {earliest.match[1]}
+                    {!isInternalSection && <ArrowUpRight className="w-3 h-3 inline" />}
+                  </a>
+                );
+              }
             }
 
             remaining = remaining.substring(earliest.index + earliest.match[0].length);
+          }
+
+          if (headingMatch) {
+            return (
+              <p key={lineIdx} className="font-semibold text-zinc-100 mt-2 mb-1">
+                {parts}
+              </p>
+            );
+          }
+
+          if (numberedMatch) {
+            return (
+              <div key={lineIdx} className="flex items-start gap-2 my-1">
+                <span className="text-emerald-400 font-mono text-xs mt-0.5">{numberedMatch[1]}.</span>
+                <div className="flex-1">{parts}</div>
+              </div>
+            );
           }
 
           if (isBullet) {
@@ -419,7 +623,7 @@ export default function ChatBot() {
             );
           }
 
-          if (line.trim() === "") {
+          if (trimmedLine === "") {
             return <div key={lineIdx} className="h-2" />;
           }
 
@@ -440,8 +644,12 @@ export default function ChatBot() {
 
   return (
     <>
-      {/* Floating Trigger Button */}
-      <div className="fixed bottom-6 right-6 z-50 flex items-end flex-col gap-3">
+      {/* Floating Trigger Button (hidden on mobile while full-screen chat is open) */}
+      <div
+        className={`fixed bottom-6 right-6 z-50 items-end flex-col gap-3 ${
+          isOpen ? "hidden sm:flex" : "flex"
+        }`}
+      >
         {/* Floating Tooltip Pill */}
         {!isOpen && hasUnreadPrompt && (
           <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-emerald-500/30 text-xs text-zinc-200 shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-300">
@@ -487,11 +695,18 @@ export default function ChatBot() {
         </button>
       </div>
 
-      {/* Chat Window Modal */}
+      {/* Chat Window Modal (Full-screen on mobile, floating card on sm+) */}
       {isOpen && (
-        <div className="fixed bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[410px] h-[580px] max-h-[80vh] flex flex-col rounded-2xl bg-zinc-950/95 border border-zinc-800/90 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <div
+          style={
+            mobileViewport
+              ? { height: `${mobileViewport.height}px`, top: `${mobileViewport.top}px` }
+              : undefined
+          }
+          className="fixed top-0 left-0 right-0 h-[100dvh] w-full sm:top-auto sm:left-auto sm:bottom-24 sm:right-6 z-50 sm:w-[410px] sm:h-[580px] sm:max-h-[80vh] flex flex-col rounded-none sm:rounded-2xl bg-zinc-950 sm:bg-zinc-950/95 border-0 sm:border sm:border-zinc-800/90 sm:shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl overflow-hidden animate-in fade-in sm:slide-in-from-bottom-4 duration-200"
+        >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3.5 bg-zinc-900/80 border-b border-zinc-800/80 backdrop-blur-md">
+          <div className="shrink-0 flex items-center justify-between px-4 py-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] sm:pt-3.5 bg-zinc-900/90 border-b border-zinc-800/80 backdrop-blur-md">
             <div className="flex items-center gap-3">
               <div className="relative flex items-center justify-center w-9 h-9 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
                 <Bot className="w-5 h-5" />
@@ -499,34 +714,45 @@ export default function ChatBot() {
               </div>
               <div>
                 <h3 className="font-semibold text-sm text-zinc-100">Anil&apos;s Digital Clone</h3>
+                <p className="text-[11px] text-emerald-400/90 font-mono">
+                  Recruiter &amp; Architecture Assistant
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-1">
               <button
+                type="button"
                 onClick={clearChat}
-                className="p-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 rounded-lg transition-colors cursor-pointer"
+                className="p-2 sm:p-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 rounded-lg transition-colors cursor-pointer"
                 title="Clear conversation"
                 aria-label="Clear conversation"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
               <button
-                onClick={() => setIsOpen(false)}
-                className="p-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 rounded-lg transition-colors cursor-pointer"
-                title="Minimize chat"
-                aria-label="Minimize chat"
+                type="button"
+                onClick={closeChat}
+                className="p-2 sm:p-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 rounded-lg transition-colors cursor-pointer"
+                title="Close chat"
+                aria-label="Close chat"
               >
-                <Minus className="w-4 h-4" />
+                <X className="w-5 h-5 sm:hidden" />
+                <Minus className="w-4 h-4 hidden sm:block" />
               </button>
             </div>
           </div>
 
           {/* Messages Container */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 scroll-smooth text-sm">
+          <div
+            ref={messagesContainerRef}
+            onScroll={handleMessagesScroll}
+            className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 scroll-smooth text-sm"
+          >
             {messages.map((message) => {
               const isUser = message.role === "user";
               const isThisMessageStreaming = message.id === streamingMessageId;
+              const canCopy = !isUser && !message.isError && !isThisMessageStreaming && message.id !== "welcome-msg" && message.text.trim().length > 0;
 
               return (
                 <div
@@ -549,13 +775,37 @@ export default function ChatBot() {
                     }`}
                   >
                     <div>{renderFormattedText(message.text, isThisMessageStreaming)}</div>
-                    <span
-                      className={`block text-[10px] mt-1 text-right font-mono ${
-                        isUser ? "text-emerald-400/60" : "text-zinc-500"
-                      }`}
-                    >
-                      {message.timestamp}
-                    </span>
+                    <div className="mt-1.5 flex items-center justify-between gap-3">
+                      {canCopy ? (
+                        <button
+                          type="button"
+                          onClick={() => handleCopyMessage(message.id, message.text)}
+                          aria-label="Copy response"
+                          className="inline-flex items-center gap-1 text-[10px] font-mono text-zinc-500 hover:text-emerald-400 transition-colors cursor-pointer"
+                        >
+                          {copiedId === message.id ? (
+                            <>
+                              <Check className="w-3 h-3 text-emerald-400" />
+                              <span className="text-emerald-400">Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              <span>Copy</span>
+                            </>
+                          )}
+                        </button>
+                      ) : (
+                        <span />
+                      )}
+                      <span
+                        className={`text-[10px] font-mono ${
+                          isUser ? "text-emerald-400/60" : "text-zinc-500"
+                        }`}
+                      >
+                        {message.timestamp}
+                      </span>
+                    </div>
                   </div>
 
                   {isUser && (
@@ -584,23 +834,24 @@ export default function ChatBot() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Quick Prompts Suggestion Pills */}
+          {/* Recruiter Command Center Quick Chips */}
           {messages.length <= 2 && !isLoading && !streamingMessageId && (
-            <div className="px-3 pb-2 pt-1 border-t border-zinc-900/60 bg-zinc-950/60 flex flex-wrap gap-1.5">
-              {QUICK_PROMPTS.map((prompt, idx) => (
+            <div className="shrink-0 px-3 pb-2.5 pt-2 border-t border-zinc-900/60 bg-zinc-950/60 flex flex-nowrap sm:flex-wrap overflow-x-auto gap-1.5">
+              {RECRUITER_PROMPTS.map((item) => (
                 <button
-                  key={idx}
-                  onClick={() => handleSendMessage(prompt.replace(/^[^\w\s]+\s*/, ""))}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-emerald-300 border border-zinc-800/80 hover:border-emerald-500/30 transition-all text-left flex items-center gap-1 cursor-pointer"
+                  key={item.label}
+                  type="button"
+                  onClick={() => handleSendMessage(item.prompt)}
+                  className="shrink-0 text-[11px] px-2.5 py-1.5 sm:py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-emerald-300 border border-zinc-800/80 hover:border-emerald-500/30 transition-all text-left flex items-center gap-1 cursor-pointer whitespace-nowrap"
                 >
-                  <span>{prompt}</span>
+                  <span>{item.label}</span>
                 </button>
               ))}
             </div>
           )}
 
           {/* Input Area */}
-          <div className="p-3 bg-zinc-900/60 border-t border-zinc-800/80">
+          <div className="shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 bg-zinc-900/80 border-t border-zinc-800/80">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -614,15 +865,15 @@ export default function ChatBot() {
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask about skills or projects..."
+                placeholder="Ask about OmniPlay, resume, or skills..."
                 disabled={isLoading || !!streamingMessageId}
-                className="flex-1 bg-zinc-950 text-zinc-100 placeholder-zinc-500 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-zinc-800 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors disabled:opacity-50"
+                className="flex-1 bg-zinc-950 text-zinc-100 placeholder-zinc-500 text-base sm:text-sm px-3.5 py-2.5 rounded-xl border border-zinc-800 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors disabled:opacity-50"
               />
               <button
                 type="submit"
                 disabled={!inputValue.trim() || isLoading || !!streamingMessageId}
                 aria-label="Send message"
-                className="flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 disabled:opacity-40 disabled:hover:bg-emerald-500 transition-all duration-200 cursor-pointer disabled:cursor-not-allowed"
+                className="shrink-0 flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 disabled:opacity-40 disabled:hover:bg-emerald-500 transition-all duration-200 cursor-pointer disabled:cursor-not-allowed"
               >
                 {isLoading || streamingMessageId ? (
                   <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />
@@ -631,8 +882,8 @@ export default function ChatBot() {
                 )}
               </button>
             </form>
-            <div className="mt-2 flex items-center justify-between text-[10px] text-zinc-500 px-1">
-              <span>Anil Suva Portfolio</span>
+            <div className="mt-2 hidden sm:flex items-center justify-between text-[10px] text-zinc-500 px-1">
+              <span>Press ⌘K / Ctrl+K for Command Center</span>
               <a
                 href={`mailto:${personalInfo.email}`}
                 className="hover:text-emerald-400 transition-colors"

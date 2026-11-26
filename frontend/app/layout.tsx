@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteMetadata.title,
     description: siteMetadata.description,
-    creator: "@anilsuva", // Placeholder
+    creator: personalInfo.xAccount.handle,
   },
 };
 
@@ -51,8 +51,11 @@ export default function RootLayout({
     "@type": "Person",
     name: personalInfo.name,
     jobTitle: personalInfo.headline,
+    email: personalInfo.email,
     url: siteMetadata.siteUrl,
-    sameAs: personalInfo.socials.map((social) => social.url),
+    sameAs: personalInfo.socials
+      .map((social) => social.url)
+      .filter((url) => url.startsWith("http")),
   };
 
   return (

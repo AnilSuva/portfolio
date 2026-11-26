@@ -2,20 +2,21 @@
 
 import React from "react";
 import { Sparkles } from "lucide-react";
+import { openPortfolioChat } from "@/lib/portfolioEvents";
 
 interface OpenChatButtonProps {
   className?: string;
   label?: string;
+  prompt?: string;
 }
 
 export default function OpenChatButton({
   className = "",
-  label = "Ask AI Assistant",
+  label = "Ask Digital Clone",
+  prompt,
 }: OpenChatButtonProps) {
   const handleClick = () => {
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("open-portfolio-chat"));
-    }
+    openPortfolioChat(prompt);
   };
 
   return (

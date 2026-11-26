@@ -3,8 +3,9 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { personalInfo } from "@/data/portfolio";
+import { openCommandPalette } from "@/lib/portfolioEvents";
 import { cn } from "@/lib/utils";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Search } from "lucide-react";
 
 const navLinks = [
   { name: "Home", href: "#home" },
@@ -23,26 +24,46 @@ export default function Navbar() {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
-      
+
       // Update active section based on scroll position
-      const sections = navLinks.map(link => link.href.substring(1));
+      const sections = navLinks.map((link) => link.href.substring(1));
+      const isAtBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 24;
+
+      if (isAtBottom && sections.length > 0) {
+        setActiveSection(sections[sections.length - 1]);
+        return;
+      }
+
       let current = "";
-      
       for (const section of sections) {
         const element = document.getElementById(section);
-        if (element && window.scrollY >= (element.offsetTop - 150)) {
+        if (element && window.scrollY >= element.offsetTop - 150) {
           current = section;
         }
       }
-      
+
       if (current) {
         setActiveSection(current);
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileMenuOpen]);
 
   return (
     <header
@@ -81,19 +102,40 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* Mobile Navigation Toggle */}
-        <button
-          className="md:hidden p-2 text-zinc-400 hover:text-zinc-100 transition-colors ml-auto"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label="Toggle menu"
-        >
-          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        {/* Command Palette Trigger & Mobile Navigation Toggle */}
+        <div className="flex items-center gap-2 ml-auto md:ml-0">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label="Open command palette"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/60 border border-zinc-800/80 text-xs font-mono text-zinc-400 hover:text-emerald-400 hover:border-emerald-500/40 transition-colors cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Command</span>
+            <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[10px] bg-zinc-950 border border-zinc-800 rounded text-zinc-500">
+              ⌘K
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            className="md:hidden p-2 text-zinc-400 hover:text-zinc-100 transition-colors"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label="Toggle menu"
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-nav"
+          >
+            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Navigation Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 bg-zinc-950 border-b border-zinc-900 shadow-xl overflow-hidden">
+        <div
+          id="mobile-nav"
+          className="md:hidden absolute top-full left-0 right-0 bg-zinc-950 border-b border-zinc-900 shadow-xl overflow-hidden"
+        >
           <nav className="flex flex-col py-4">
             {navLinks.map((link) => (
               <Link
