@@ -81,6 +81,16 @@ export default function Image() {
               border: "1px solid #27272a",
             }}
           >
+            PadhLe
+          </span>
+          <span
+            style={{
+              padding: "10px 20px",
+              borderRadius: "9999px",
+              backgroundColor: "#18181b",
+              border: "1px solid #27272a",
+            }}
+          >
             Blood Finder
           </span>
           <span

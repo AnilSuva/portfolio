@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Layers,
   Gamepad2,
+  BookOpen,
   Cpu,
   CheckCircle2,
   Sparkles,
@@ -123,8 +124,12 @@ export default function ProjectCaseStudyModal({
                   : "border-transparent text-zinc-500 hover:text-zinc-300"
               )}
             >
-              <Gamepad2 className="w-3.5 h-3.5" />
-              <span>15-Game Lineup</span>
+              {project.slug === "omniplay" ? (
+                <Gamepad2 className="w-3.5 h-3.5" />
+              ) : (
+                <BookOpen className="w-3.5 h-3.5" />
+              )}
+              <span>{project.catalogTabLabel || "Details & Modules"}</span>
             </button>
           )}
         </div>

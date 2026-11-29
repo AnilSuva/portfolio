@@ -93,6 +93,7 @@ export interface ProjectItem {
   metrics: string[];
   architectureFlow: ArchitectureLayer[];
   engineeringHighlights: string[];
+  catalogTabLabel?: string;
   catalogGroups?: CatalogGroup[];
   clonePrompt: string;
   githubUrl?: string;
@@ -120,41 +121,6 @@ export const skills: SkillItem[] = [
 ];
 
 export const projects: ProjectItem[] = [
-  {
-    slug: "paytm-dummy",
-    title: "Paytm Dummy",
-    highlightBadge: "Wallet & Ledger",
-    tagline: "Digital wallet with secure auth, user search & wallet transfers",
-    description: "A Paytm-inspired digital wallet built with React and TypeScript, featuring authentication, user search, wallet-to-wallet transfers, transaction history, and a clean responsive dashboard. Built with React, Express, MongoDB, Mongoose, and Tailwind CSS.",
-    technologies: ["Express", "MongoDB", "TypeScript", "Bcrypt", "Tailwind"],
-    matchedSkills: ["JavaScript", "TypeScript", "HTML5", "CSS3", "Tailwind", "React", "Node.js", "Express", "MongoDB", "Git", "GitHub"],
-    metrics: ["Bcrypt Auth", "Wallet Transfers", "Live Ledger", "MongoDB"],
-    architectureFlow: [
-      {
-        layer: "Client",
-        title: "React + Tailwind Dashboard",
-        detail: "Responsive wallet UI for user lookup, balance tracking, transfer modal, and transaction feed.",
-      },
-      {
-        layer: "API",
-        title: "Express + Bcrypt Auth",
-        detail: "Protected REST endpoints with salted Bcrypt password hashing and transfer validation.",
-      },
-      {
-        layer: "Database",
-        title: "MongoDB + Mongoose",
-        detail: "Stores user profiles, wallet balances, and auditable peer-to-peer transfer records.",
-      },
-    ],
-    engineeringHighlights: [
-      "Salted Bcrypt password hashing paired with authenticated session protection on transfer endpoints.",
-      "Real-time user search to quickly select recipients and execute wallet-to-wallet transfers.",
-      "Clean transaction history dashboard reflecting live balance updates after every transfer.",
-    ],
-    clonePrompt: "Walk me through Paytm Dummy's architecture, authentication, and wallet transfer flow.",
-    githubUrl: "https://github.com/AnilSuva/paytm", // Placeholder
-    liveUrl: "https://paytm.anilsuva.com",
-  },
   {
     slug: "omniplay",
     title: "OmniPlay",
@@ -198,6 +164,7 @@ export const projects: ProjectItem[] = [
       "Per-game lifecycle resilience: 30s reconnect grace for 2P games; immediate disconnect removal + 2-min AFK kick timer in UNO No Mercy.",
       "Mobile-first 60 FPS execution: strict 100dvh lock, touch-action: none, DPR clamped to 2.0, and deterministic WebGL teardown.",
     ],
+    catalogTabLabel: "15-Game Lineup",
     catalogGroups: [
       {
         name: "Board & Card Games (7 — React DOM / SVG)",
@@ -300,6 +267,115 @@ export const projects: ProjectItem[] = [
     liveUrl: "https://games.anilsuva.com",
   },
   {
+    slug: "padhle",
+    title: "PadhLe",
+    highlightBadge: "GTU PYQ · Visualizers",
+    tagline: "Multi-Subject GTU PYQ Interactive Study Platform",
+    description: "An interactive, syllabus-aligned engineering exam preparation web platform for Gujarat Technological University (GTU) students, featuring topic-wise study notes, live KaTeX math rendering, interactive SVG algorithm visualizers, repeated-question analytics, and mark-calibrated previous-year model answers. Built with a modular multi-subject registry and lazy-loaded subject bundles so new subjects plug in cleanly.",
+    technologies: [
+      "React 19",
+      "TypeScript",
+      "React Router",
+      "Vite 8",
+      "Tailwind CSS v4",
+      "KaTeX",
+      "Custom SVG",
+      "Lucide React",
+      "Vercel",
+    ],
+    matchedSkills: ["JavaScript", "TypeScript", "HTML5", "CSS3", "Tailwind", "React", "Git", "GitHub"],
+    metrics: ["27.8 kB Entry", "75 GTU PYQs", "11 SVG Simulators", "React.lazy + Vite 8"],
+    architectureFlow: [
+      {
+        layer: "Registry Shell",
+        title: "React 19 + React Router",
+        detail: "27.8 kB entry bundle with nested deep-linkable routes, Ctrl+K quick search, Dark/Light themes & Vercel SPA rewrites.",
+      },
+      {
+        layer: "Subject Bundles",
+        title: "React.lazy + Rollup Chunks",
+        detail: "Modular multi-subject registry lazy-loading topic notes, KaTeX math, multi-filter PYQ bank & Revision Hub on demand.",
+      },
+      {
+        layer: "Simulators & State",
+        title: "Custom SVG + localStorage",
+        detail: "11 step-by-step algorithm visualizers, ResizeObserver sticky-header scrolling & subject-scoped persistence with key migration.",
+      },
+    ],
+    engineeringHighlights: [
+      "Multi-Subject Architecture: Scalable subject registry with React.lazy code splitting (27.8 kB entry bundle), Rollup vendor chunking, and nested deep-linkable routes with Vercel SPA fallback (vercel.json).",
+      "Exam-Focused Content Engine: Mapped 75 GTU Previous Year Questions (2023–2025) across 6 chapters, 30 exam-relevant topics, and 26 repeated/similar question clusters for Data Compression (3171615).",
+      "Interactive Algorithm Visualizers: Custom React + SVG step-by-step simulators for Huffman & Minimum-Variance Trees, FGK Adaptive Huffman (\"aardvark\"), Arithmetic Coding, LZ77, LZ78/LZW, BWT, MTF, CALIC GAP, JPEG-LS MED, Sardinas–Patterson UDC, and LBG.",
+      "Rich Study UX: Ctrl+K quick topic search, multi-filter question bank, consolidated Revision Hub, ResizeObserver smooth section scrolling below sticky headers, and subject-scoped localStorage progress tracking.",
+    ],
+    catalogTabLabel: "Visualizers & Exam Bank",
+    catalogGroups: [
+      {
+        name: "Algorithm Visualizers (React + SVG)",
+        items: [
+          {
+            name: "Huffman & Minimum-Variance Trees",
+            modes: "Step-by-Step Tree",
+            summary: "Interactive prefix tree builder comparing standard Huffman and minimum-variance optimal code assignments.",
+          },
+          {
+            name: "FGK Adaptive Huffman",
+            modes: "Live \"aardvark\" Trace",
+            summary: "Faller-Gallager-Knuth dynamic tree updates showing sibling swaps and NYT node splits step by step.",
+          },
+          {
+            name: "Arithmetic Coding",
+            modes: "Interval Zoom & Decoder",
+            summary: "Interactive sub-interval narrowing visualization and symbol-by-symbol decoder trace.",
+          },
+          {
+            name: "LZ77, LZ78 & LZW",
+            modes: "Sliding Window & Dict",
+            summary: "Visual lookahead/search-buffer sliding window plus live phrase dictionary construction.",
+          },
+          {
+            name: "BWT & Move-to-Front",
+            modes: "Transform Pipeline",
+            summary: "Burrows-Wheeler block rotation sorting matrix, inverse decode, and MTF index list transformation.",
+          },
+          {
+            name: "CALIC GAP & JPEG-LS MED",
+            modes: "Image Predictors",
+            summary: "Gradient-Adjusted Predictor (CALIC) and Median Edge Detection (JPEG-LS) neighborhood visualizers.",
+          },
+          {
+            name: "Sardinas–Patterson & LBG",
+            modes: "UDC & Quantization",
+            summary: "Sardinas–Patterson uniquely decodable code suffix checker and LBG Vector Quantization simulator.",
+          },
+        ],
+      },
+      {
+        name: "Exam Content Engine & Study UX",
+        items: [
+          {
+            name: "Data Compression (3171615)",
+            modes: "75 PYQs · 2023–2025",
+            summary: "Mapped across 6 chapters, 30 exam topics, and 26 repeated/similar clusters with mark-calibrated model answers.",
+          },
+          {
+            name: "Modular Subject Registry",
+            modes: "27.8 kB Entry Bundle",
+            summary: "React.lazy subject bundles and Rollup manual vendor chunk splitting let new subjects plug in without touching core UI.",
+          },
+          {
+            name: "Navigation & Progress Sync",
+            modes: "Ctrl+K · ResizeObserver",
+            summary: "Quick topic search, multi-filter bank, Revision Hub, sticky-header smooth scroll, Dark/Light themes & localStorage migration.",
+          },
+        ],
+      },
+    ],
+    clonePrompt: "Explain PadhLe's multi-subject React.lazy architecture, GTU PYQ analytics, and interactive SVG visualizers.",
+    githubUrl: "https://github.com/AnilSuva/PadhLe",
+    liveUrl: "https://padh-le.anilsuva.com/",
+  },
+  {
     slug: "blood-finder",
     title: "Blood Finder",
     highlightBadge: "Real-Time Web Push",
@@ -343,6 +419,41 @@ export const projects: ProjectItem[] = [
     clonePrompt: "How does Blood Finder handle medical compatibility matching and Web Push notifications?",
     githubUrl: "https://github.com/AnilSuva/blood-finder",
     liveUrl: "https://blood-finder.anilsuva.com",
+  },
+  {
+    slug: "paytm-dummy",
+    title: "Paytm Dummy",
+    highlightBadge: "Wallet & Ledger",
+    tagline: "Digital wallet with secure auth, user search & wallet transfers",
+    description: "A Paytm-inspired digital wallet built with React and TypeScript, featuring authentication, user search, wallet-to-wallet transfers, transaction history, and a clean responsive dashboard. Built with React, Express, MongoDB, Mongoose, and Tailwind CSS.",
+    technologies: ["Express", "MongoDB", "TypeScript", "Bcrypt", "Tailwind"],
+    matchedSkills: ["JavaScript", "TypeScript", "HTML5", "CSS3", "Tailwind", "React", "Node.js", "Express", "MongoDB", "Git", "GitHub"],
+    metrics: ["Bcrypt Auth", "Wallet Transfers", "Live Ledger", "MongoDB"],
+    architectureFlow: [
+      {
+        layer: "Client",
+        title: "React + Tailwind Dashboard",
+        detail: "Responsive wallet UI for user lookup, balance tracking, transfer modal, and transaction feed.",
+      },
+      {
+        layer: "API",
+        title: "Express + Bcrypt Auth",
+        detail: "Protected REST endpoints with salted Bcrypt password hashing and transfer validation.",
+      },
+      {
+        layer: "Database",
+        title: "MongoDB + Mongoose",
+        detail: "Stores user profiles, wallet balances, and auditable peer-to-peer transfer records.",
+      },
+    ],
+    engineeringHighlights: [
+      "Salted Bcrypt password hashing paired with authenticated session protection on transfer endpoints.",
+      "Real-time user search to quickly select recipients and execute wallet-to-wallet transfers.",
+      "Clean transaction history dashboard reflecting live balance updates after every transfer.",
+    ],
+    clonePrompt: "Walk me through Paytm Dummy's architecture, authentication, and wallet transfer flow.",
+    githubUrl: "https://github.com/AnilSuva/paytm", // Placeholder
+    liveUrl: "https://paytm.anilsuva.com",
   },
 ];
 
