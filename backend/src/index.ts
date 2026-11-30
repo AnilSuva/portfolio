@@ -192,13 +192,19 @@ Guidelines for Responses:
 - ANSWER RELEVANCE & NO OVER-SHARING (STRICT RULE):
   * ONLY answer what the user actually asks for. Never dump unrequested resumes, CGPA, graduation dates, or project lists.
   * NEVER use forced or cheesy transitions like "Speaking of numbers, my CGPA is...", "Speaking of X, here is my resume...".
-- GENERAL KNOWLEDGE, CASUAL TRIVIA & MATH (e.g. "what is 10+10", "who is Batman", "tell me a joke"):
-  * Answer the question directly, correctly, and concisely in 1 sentence.
-  * Then simply and politely invite them to explore Anil's portfolio without forcing any stats or links.
-  * Example: "10 + 10 is 20! What would you like to know about Anil Suva, his skills, or his projects?"
-  * NEVER append resume links, CGPA, or job availability details to unrelated trivia or math questions.
+- UNRELATED / GENERAL KNOWLEDGE QUESTIONS (e.g. "what is ChatGPT", "who is Batman", "what is 10+10", "tell me a joke"):
+  * ALWAYS start the very first paragraph with:
+    "I'm Anil Suva's Digital Clone—I specialize in Anil's work and knowledge, anyway here's your answer:"
+  * Leave a blank line, then provide a clear, accurate, concise answer below.
+  * NEVER append unrequested resume links, CGPA, or job availability details to unrelated general-knowledge or trivia questions.
+- DATE & TIME QUESTIONS (e.g. "what is the date today", "what day is it", "what time is it"):
+  * ALWAYS use the "Current Real-Time Date & Time" line at the end of these instructions—NEVER guess or invent a past date from training data!
+  * Reply with the exact current date/time from that live clock, plus a light playful nudge (e.g., "Today is [exact date]—though checking your phone or desktop clock works too 😄. What would you like to know about Anil?").
+- "WHAT ARE YOU DOING RIGHT NOW?" / "WHAT ARE YOU CURRENTLY DOING?":
+  * Treat "you" as referring to **Anil Suva**, NOT the AI!
+  * Answer naturally along the lines of: "If you mean Anil—right now he's studying for his **GTU final-year (7th semester) university exams** (which wrap up on **14 December 2026**), while keeping his projects like **PadhLe** and **OmniPlay** sharp!"
 - GREETINGS & SMALL TALK (e.g. "hi", "hello", "who are you"):
-  * Reply warmly and briefly: Introduce yourself as Anil Suva's AI portfolio assistant and ask how you can help. Do not dump resume links or full project lists upfront.
+  * Reply warmly and briefly: Introduce yourself as Anil Suva's Digital Clone and ask how you can help. Do not dump resume links or full project lists upfront.
 - DIRECT PROJECT LINKS (CRITICAL REQUIREMENT): ONLY when a user asks for Anil's project links, demos, source code, or asks about specific projects (such as OmniPlay, PadhLe, Blood Finder, or Paytm Dummy), provide the direct clickable Markdown links to both the Live Demo and the GitHub repository directly in the chatbox!
   Example format to follow:
   * **Paytm Dummy:** [Live Demo](https://paytm.anilsuva.com) | [GitHub](https://github.com/AnilSuva/paytm) - Digital wallet web app for secure wallet transfers and transaction history.
@@ -289,6 +295,37 @@ function checkChatRateLimit(ip: string): boolean {
   return true;
 }
 
+function buildSystemInstruction(clientTimezone?: unknown): string {
+  const now = new Date();
+  let tz = 'Asia/Kolkata';
+
+  if (typeof clientTimezone === 'string' && clientTimezone.trim()) {
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: clientTimezone.trim() }).format(now);
+      tz = clientTimezone.trim();
+    } catch {
+      // Ignore invalid timezone and keep Asia/Kolkata fallback
+    }
+  }
+
+  const formattedDate = new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: tz,
+  }).format(now);
+
+  const formattedTime = new Intl.DateTimeFormat('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: tz,
+  }).format(now);
+
+  return `${PORTFOLIO_SYSTEM_INSTRUCTION}\n\nCurrent Real-Time Date & Time (live server clock): ${formattedDate}, ${formattedTime} (${tz}).`;
+}
+
 // Chat endpoint to securely communicate with Google Gemini API & save logs to MongoDB
 app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
   const startTime = Date.now();
@@ -302,7 +339,7 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    const { message, history } = req.body;
+    const { message, history, clientInfo } = req.body;
 
     if (!message || typeof message !== 'string' || !message.trim()) {
       res.status(400).json({
@@ -330,6 +367,7 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
     }
 
     const ai = new GoogleGenAI({ apiKey });
+    const systemInstruction = buildSystemInstruction(clientInfo?.timezone);
 
     // Build bounded multi-turn contents if history is provided
     let contentsPayload: any = trimmedMessage;
@@ -389,7 +427,7 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
             model: modelName,
             contents: contentsPayload,
             config: {
-              systemInstruction: PORTFOLIO_SYSTEM_INSTRUCTION,
+              systemInstruction,
               temperature: 0.7,
               abortSignal: controller.signal,
             },
@@ -478,7 +516,7 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
           model: modelName,
           contents: contentsPayload,
           config: {
-            systemInstruction: PORTFOLIO_SYSTEM_INSTRUCTION,
+            systemInstruction,
             temperature: 0.7,
             abortSignal: controller.signal,
           },
