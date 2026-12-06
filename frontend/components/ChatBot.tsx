@@ -637,7 +637,11 @@ export default function ChatBot() {
       >
         {/* Floating Tooltip Pill */}
         {!isOpen && hasUnreadPrompt && (
-          <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-emerald-500/30 text-xs text-zinc-200 shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div
+            data-winter="card" /* WINTER-TEMP */
+            data-winter-static="true" /* WINTER-TEMP */
+            className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-emerald-500/30 text-xs text-zinc-200 shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-300"
+          >
             <Sparkles className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
             <span>Ask Anil&apos;s Digital Clone</span>
             <button
@@ -683,6 +687,7 @@ export default function ChatBot() {
       {/* Chat Window Modal (Full-screen on mobile, floating card on sm+) */}
       {isOpen && (
         <div
+          data-winter="modal" /* WINTER-TEMP */
           style={
             mobileViewport
               ? { height: `${mobileViewport.height}px`, top: `${mobileViewport.top}px` }
@@ -691,7 +696,10 @@ export default function ChatBot() {
           className="fixed top-0 left-0 right-0 h-[100dvh] w-full sm:top-auto sm:left-auto sm:bottom-24 sm:right-6 z-50 sm:w-[410px] sm:h-[580px] sm:max-h-[80vh] flex flex-col rounded-none sm:rounded-2xl bg-zinc-950 sm:bg-zinc-950/95 border-0 sm:border sm:border-zinc-800/90 sm:shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl overflow-hidden animate-in fade-in sm:slide-in-from-bottom-4 duration-200"
         >
           {/* Header */}
-          <div className="shrink-0 flex items-center justify-between px-4 py-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] sm:pt-3.5 bg-zinc-900/90 border-b border-zinc-800/80 backdrop-blur-md">
+          <div
+            data-winter="panel-bar" /* WINTER-TEMP */
+            className="shrink-0 flex items-center justify-between px-4 py-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] sm:pt-3.5 bg-zinc-900/90 border-b border-zinc-800/80 backdrop-blur-md"
+          >
             <div className="flex items-center gap-3">
               <div className="relative flex items-center justify-center w-9 h-9 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
                 <Bot className="w-5 h-5" />
@@ -821,7 +829,10 @@ export default function ChatBot() {
 
           {/* Recruiter Command Center Quick Chips */}
           {messages.length <= 2 && !isLoading && !streamingMessageId && (
-            <div className="shrink-0 px-3 pb-2.5 pt-2 border-t border-zinc-900/60 bg-zinc-950/60 flex flex-nowrap sm:flex-wrap overflow-x-auto gap-1.5">
+            <div
+              data-winter="panel-bar" /* WINTER-TEMP */
+              className="shrink-0 px-3 pb-2.5 pt-2 border-t border-zinc-900/60 bg-zinc-950/60 flex flex-nowrap sm:flex-wrap overflow-x-auto gap-1.5"
+            >
               {RECRUITER_PROMPTS.map((item) => (
                 <button
                   key={item.label}
@@ -836,7 +847,10 @@ export default function ChatBot() {
           )}
 
           {/* Input Area */}
-          <div className="shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 bg-zinc-900/80 border-t border-zinc-800/80">
+          <div
+            data-winter="chat-input" /* WINTER-TEMP */
+            className="shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 bg-zinc-900/80 border-t border-zinc-800/80"
+          >
             <form
               onSubmit={(e) => {
                 e.preventDefault();

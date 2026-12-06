@@ -3,6 +3,7 @@ import { personalInfo } from "@/data/portfolio";
 import { ArrowRight, ArrowUpRight, Mail, Code2, Terminal, Database } from "lucide-react";
 import { XIcon } from "@/components/Icons";
 import OpenChatButton from "@/components/OpenChatButton";
+import WinterAurora from "@/winter/WinterAurora"; /* WINTER-TEMP */
 
 export default function Hero() {
   return (
@@ -11,9 +12,11 @@ export default function Hero() {
       className="relative min-h-screen flex items-center justify-center pt-20 pb-16 px-6 overflow-hidden"
     >
       {/* Premium Background Effects */}
-      <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none">
-        <div className="absolute w-[800px] h-[600px] bg-emerald-500/5 blur-[120px] rounded-full mix-blend-screen" />
-      </div>
+      <WinterAurora> {/* WINTER-TEMP */}
+        <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none">
+          <div className="absolute w-[800px] h-[600px] bg-emerald-500/5 blur-[120px] rounded-full mix-blend-screen" />
+        </div>
+      </WinterAurora> {/* WINTER-TEMP */}
 
       <div className="relative z-10 flex flex-col items-start max-w-5xl mx-auto w-full">
         {/* Step 1: Who I am */}
@@ -63,6 +66,7 @@ export default function Hero() {
 
         {/* Unscripted Everyday Updates on X */}
         <a
+          data-winter="frost-pill" /* WINTER-TEMP */
           href={personalInfo.xAccount.url}
           target="_blank"
           rel="noopener noreferrer"

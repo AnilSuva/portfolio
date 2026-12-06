@@ -6,6 +6,7 @@ import { personalInfo } from "@/data/portfolio";
 import { openCommandPalette } from "@/lib/portfolioEvents";
 import { cn } from "@/lib/utils";
 import { Menu, X, Search } from "lucide-react";
+import WinterToggle from "@/winter/WinterToggle"; /* WINTER-TEMP */
 
 const navLinks = [
   { name: "Home", href: "#home" },
@@ -67,6 +68,8 @@ export default function Navbar() {
 
   return (
     <header
+      data-winter="navbar" /* WINTER-TEMP */
+      data-winter-scrolled={isScrolled ? "true" : "false"} /* WINTER-TEMP */
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
         isScrolled
@@ -104,8 +107,10 @@ export default function Navbar() {
 
         {/* Command Palette Trigger & Mobile Navigation Toggle */}
         <div className="flex items-center gap-2 ml-auto md:ml-0">
+          <WinterToggle /> {/* WINTER-TEMP */}
           <button
             type="button"
+            data-winter="navbar-command" /* WINTER-TEMP */
             onClick={openCommandPalette}
             aria-label="Open command palette"
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/60 border border-zinc-800/80 text-xs font-mono text-zinc-400 hover:text-emerald-400 hover:border-emerald-500/40 transition-colors cursor-pointer"
@@ -134,6 +139,7 @@ export default function Navbar() {
       {isMobileMenuOpen && (
         <div
           id="mobile-nav"
+          data-winter="mobile-nav" /* WINTER-TEMP */
           className="md:hidden absolute top-full left-0 right-0 bg-zinc-950 border-b border-zinc-900 shadow-xl overflow-hidden"
         >
           <nav className="flex flex-col py-4">
@@ -152,6 +158,7 @@ export default function Navbar() {
                 {link.name}
               </Link>
             ))}
+            <WinterToggle variant="menu" onAfterToggle={() => setIsMobileMenuOpen(false)} /> {/* WINTER-TEMP */}
           </nav>
         </div>
       )}

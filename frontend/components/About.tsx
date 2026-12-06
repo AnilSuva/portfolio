@@ -19,7 +19,11 @@ export default function About() {
           </div>
 
           <div className="w-full md:w-2/3 relative">
-            <div className="space-y-6 text-zinc-400 leading-relaxed text-lg font-light">
+            <div
+              data-winter="snow-card" /* WINTER-TEMP */
+              data-winter-bio="true" /* WINTER-TEMP */
+              className="space-y-6 text-zinc-400 leading-relaxed text-lg font-light"
+            >
               <p>
                 I&apos;m a full-stack developer who enjoys building things that genuinely interest me. I like learning by getting my hands dirty—whether that&apos;s building a feature, figuring out how something works, or breaking things and fixing them along the way.
               </p>
@@ -69,7 +73,10 @@ export default function About() {
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             {/* Building Now */}
-            <div className="md:col-span-7 p-6 rounded-xl bg-zinc-900/30 border border-zinc-800/80 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4">
+            <div
+              data-winter="snow-card" /* WINTER-TEMP */
+              className="md:col-span-7 p-6 rounded-xl bg-zinc-900/30 border border-zinc-800/80 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4"
+            >
               <div>
                 <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400 mb-3">
                   <Rocket className="w-4 h-4" />
@@ -99,6 +106,7 @@ export default function About() {
 
             {/* Unscripted on X */}
             <a
+              data-winter="snow-card" /* WINTER-TEMP */
               href={personalInfo.xAccount.url}
               target="_blank"
               rel="noopener noreferrer"
@@ -125,7 +133,10 @@ export default function About() {
             </a>
 
             {/* Academic & Role Readiness */}
-            <div className="md:col-span-5 p-6 rounded-xl bg-zinc-900/30 border border-zinc-800/80 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4">
+            <div
+              data-winter="snow-card" /* WINTER-TEMP */
+              className="md:col-span-5 p-6 rounded-xl bg-zinc-900/30 border border-zinc-800/80 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4"
+            >
               <div>
                 <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400 mb-3">
                   <GraduationCap className="w-4 h-4" />
@@ -159,7 +170,10 @@ export default function About() {
             </div>
 
             {/* Creative Side & Endgame Goal */}
-            <div className="md:col-span-7 p-6 rounded-xl bg-zinc-900/30 border border-zinc-800/80 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4">
+            <div
+              data-winter="snow-card" /* WINTER-TEMP */
+              className="md:col-span-7 p-6 rounded-xl bg-zinc-900/30 border border-zinc-800/80 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4"
+            >
               <div>
                 <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400 mb-3">
                   <Film className="w-4 h-4" />

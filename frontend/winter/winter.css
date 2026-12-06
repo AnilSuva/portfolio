@@ -1,0 +1,533 @@
+/* ==========================================================================
+   TEMPORARY SEASONAL THEME: "Midnight Frost" (Winter UI)
+   Strictly scoped under html[data-season="winter"] for zero impact when off
+   and clean single-folder removal in March.
+   ========================================================================== */
+
+html[data-season="winter"] {
+  --background: #060913;
+  --foreground: #f8fafc;
+
+  --surface: rgba(11, 18, 32, 0.72);
+  --surface-hover: rgba(17, 28, 48, 0.85);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --border-color: rgba(186, 230, 253, 0.18);
+
+  --ice-accent: #38bdf8;
+  --ice-soft: #bae6fd;
+  --frost-border: rgba(186, 230, 253, 0.18);
+  --frost-border-hover: rgba(125, 211, 252, 0.4);
+
+  color-scheme: dark;
+  scrollbar-color: rgba(125, 211, 252, 0.28) #060913;
+  scrollbar-width: thin;
+}
+
+/* 1. Midnight Frost Canvas & Glacial Dot Grid */
+html[data-season="winter"] body {
+  background-color: #060913;
+  color: #f8fafc;
+  background-image: radial-gradient(
+    rgba(186, 230, 253, 0.065) 1px,
+    transparent 1px
+  );
+  background-size: 32px 32px;
+  background-repeat: repeat;
+}
+
+html[data-season="winter"] ::selection {
+  background-color: rgba(56, 189, 248, 0.25);
+  color: #f0f9ff;
+}
+
+html[data-season="winter"]::-webkit-scrollbar,
+html[data-season="winter"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html[data-season="winter"]::-webkit-scrollbar-track,
+html[data-season="winter"] ::-webkit-scrollbar-track {
+  background: #060913;
+}
+
+html[data-season="winter"]::-webkit-scrollbar-thumb,
+html[data-season="winter"] ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.24);
+  border-radius: 9999px;
+  border: 2px solid #060913;
+}
+
+html[data-season="winter"]::-webkit-scrollbar-thumb:hover,
+html[data-season="winter"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(125, 211, 252, 0.42);
+}
+
+/* Subtle icy section & footer dividers */
+html[data-season="winter"] main > section {
+  border-top-color: rgba(186, 230, 253, 0.1);
+}
+
+html[data-season="winter"] footer {
+  background-color: rgba(6, 9, 19, 0.9);
+  border-top-color: rgba(186, 230, 253, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* 2. Navbar Frosted Ice Glass Bar */
+html[data-season="winter"] [data-winter="navbar"][data-winter-scrolled="true"] {
+  background-color: rgba(6, 11, 22, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom-color: rgba(186, 230, 253, 0.18);
+  box-shadow:
+    0 10px 30px -14px rgba(2, 6, 23, 0.8),
+    inset 0 -1px 0 rgba(224, 242, 254, 0.1);
+}
+
+html[data-season="winter"] [data-winter="navbar"] nav {
+  background-color: rgba(11, 18, 32, 0.72);
+  border-color: rgba(186, 230, 253, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.16),
+    0 8px 24px -10px rgba(2, 6, 23, 0.65);
+}
+
+html[data-season="winter"] [data-winter="navbar-command"] {
+  background-color: rgba(11, 18, 32, 0.72);
+  border-color: rgba(186, 230, 253, 0.18);
+  color: #cbd5e1;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html[data-season="winter"] [data-winter="navbar-command"]:hover {
+  border-color: rgba(125, 211, 252, 0.45);
+  color: #bae6fd;
+}
+
+html[data-season="winter"] [data-winter="mobile-nav"] {
+  background-color: rgba(7, 12, 24, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom-color: rgba(186, 230, 253, 0.2);
+}
+
+/* 3. Frosted Glass Surfaces (Cards, Skill Container, Modals, Pills) */
+html[data-season="winter"] [data-winter="card"],
+html[data-season="winter"] [data-winter="snow-card"] {
+  background-color: rgba(11, 18, 32, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(186, 230, 253, 0.17);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.22),
+    0 12px 32px -14px rgba(2, 6, 23, 0.72);
+}
+
+html[data-season="winter"]
+  [data-winter="card"]:not(.fixed):not(.absolute):not(.sticky),
+html[data-season="winter"]
+  [data-winter="snow-card"]:not(.fixed):not(.absolute):not(.sticky) {
+  position: relative;
+}
+
+/* Ensure top-edge snow cap is never clipped by ProjectCard's overflow-hidden */
+html[data-season="winter"] [data-winter="snow-card"] {
+  overflow: visible;
+}
+
+html[data-season="winter"] [data-winter="card-topbar"] {
+  border-top-left-radius: calc(0.75rem - 1px);
+  border-top-right-radius: calc(0.75rem - 1px);
+  background-color: rgba(6, 11, 22, 0.72);
+  border-bottom-color: rgba(186, 230, 253, 0.14);
+}
+
+/* Bio card padding & radius only active in Winter mode */
+html[data-season="winter"] [data-winter="snow-card"][data-winter-bio="true"] {
+  padding: 1.75rem;
+  border-radius: 0.75rem;
+  border-width: 1px;
+  border-style: solid;
+}
+
+/* Glacial hover rim on interactive/section cards */
+html[data-season="winter"] [data-winter="card"]:not([data-winter-static="true"]):hover,
+html[data-season="winter"] [data-winter="snow-card"]:hover {
+  border-color: var(--frost-border-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.28),
+    0 14px 36px -12px rgba(56, 189, 248, 0.18),
+    0 0 24px -6px rgba(16, 185, 129, 0.12);
+}
+
+/* Highlighted Skill / Project cards retain clear emerald + ice-blue aura */
+html[data-season="winter"] [data-winter-highlighted="true"],
+html[data-season="winter"] [data-winter-highlighted="true"]:hover {
+  border-color: rgba(52, 211, 153, 0.65);
+  background-color: rgba(10, 26, 36, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(167, 243, 208, 0.3),
+    0 0 28px rgba(16, 185, 129, 0.18),
+    0 0 18px rgba(56, 189, 248, 0.14);
+}
+
+/* Modals (Case Study, Command Palette, ChatBot Shell) */
+html[data-season="winter"] [data-winter="modal"] {
+  background-color: rgba(8, 14, 27, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.22),
+    0 24px 80px rgba(2, 6, 23, 0.92),
+    0 0 32px -12px rgba(56, 189, 248, 0.16);
+}
+
+@media (min-width: 640px) {
+  html[data-season="winter"] [data-winter="modal"] {
+    border-color: rgba(186, 230, 253, 0.22);
+  }
+}
+
+html[data-season="winter"] [data-winter="modal"]:not(.fixed):not(.absolute):not(.sticky) {
+  position: relative;
+}
+
+html[data-season="winter"] [data-winter="panel-bar"] {
+  background-color: rgba(11, 18, 32, 0.74);
+  border-color: rgba(186, 230, 253, 0.14);
+}
+
+html[data-season="winter"] [data-winter="frost-pill"],
+html[data-season="winter"] [data-winter="frost-bar"] {
+  background-color: rgba(11, 18, 32, 0.66);
+  border: 1px solid rgba(186, 230, 253, 0.17);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.16);
+}
+
+html[data-season="winter"] [data-winter="frost-bar"] {
+  padding: 0.375rem;
+  border-radius: 0.75rem;
+}
+
+html[data-season="winter"] [data-winter="frost-pill"]:hover {
+  border-color: rgba(125, 211, 252, 0.42);
+}
+
+html[data-season="winter"] [data-winter="frost-toast"] {
+  background-color: rgba(8, 14, 27, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.2),
+    0 20px 50px rgba(2, 6, 23, 0.85);
+}
+
+/* Cool arctic navy inner chips & chat bubbles inside frosted surfaces */
+html[data-season="winter"] [data-winter="snow-card"] .bg-zinc-950\/50,
+html[data-season="winter"] [data-winter="snow-card"] .bg-zinc-950\/60,
+html[data-season="winter"] [data-winter="snow-card"]:not(:hover) .bg-zinc-900 {
+  background-color: rgba(6, 11, 22, 0.62);
+  border-color: rgba(186, 230, 253, 0.14);
+}
+
+html[data-season="winter"] [data-winter="modal"] .bg-zinc-900\/80 {
+  background-color: rgba(14, 24, 44, 0.78);
+  border-color: rgba(186, 230, 253, 0.16);
+}
+
+/* Crisp high-contrast text & cool inner chips inside frosted cards */
+html[data-season="winter"] [data-winter="card"] .text-zinc-100,
+html[data-season="winter"] [data-winter="card"] .text-zinc-200,
+html[data-season="winter"] [data-winter="snow-card"] .text-zinc-100,
+html[data-season="winter"] [data-winter="snow-card"] .text-zinc-200,
+html[data-season="winter"] [data-winter="modal"] .text-zinc-100,
+html[data-season="winter"] [data-winter="modal"] .text-zinc-200 {
+  color: #f8fafc;
+}
+
+html[data-season="winter"] [data-winter="card"] .text-zinc-300,
+html[data-season="winter"] [data-winter="card"] .text-zinc-400,
+html[data-season="winter"] [data-winter="snow-card"] .text-zinc-300,
+html[data-season="winter"] [data-winter="snow-card"] .text-zinc-400,
+html[data-season="winter"] [data-winter="modal"] .text-zinc-300,
+html[data-season="winter"] [data-winter="modal"] .text-zinc-400 {
+  color: #cbd5e1;
+}
+
+html[data-season="winter"] [data-winter="card"] .text-zinc-500,
+html[data-season="winter"] [data-winter="snow-card"] .text-zinc-500,
+html[data-season="winter"] [data-winter="modal"] .text-zinc-500 {
+  color: #94a3b8;
+}
+
+html[data-season="winter"] [data-winter="snow-card"] input,
+html[data-season="winter"] [data-winter="snow-card"] textarea,
+html[data-season="winter"] [data-winter="chat-input"] input {
+  background-color: rgba(6, 11, 22, 0.78);
+  border-color: rgba(186, 230, 253, 0.18);
+  color: #f8fafc;
+}
+
+html[data-season="winter"] [data-winter="snow-card"] input:focus,
+html[data-season="winter"] [data-winter="snow-card"] textarea:focus,
+html[data-season="winter"] [data-winter="chat-input"] input:focus {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+
+/* 4. Crystalline Corner Frost Texture (::before, strictly pointer-events: none)
+   Concentrated in top-right, bottom-right, and bottom-left corners, fading cleanly
+   to transparent toward the card center so text stays crisp. */
+html[data-season="winter"] [data-winter="snow-card"]::before,
+html[data-season="winter"] [data-winter="card"]::before,
+html[data-season="winter"] [data-winter="modal"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background-repeat: no-repeat;
+  background-image:
+    /* Top-right fine crystalline frost branches */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23e0f2fe' stroke-linecap='round'%3E%3Cpath d='M120 0 L76 44 M120 10 L92 22 M104 0 L94 28 M88 18 L70 24 M98 30 L106 48 M120 26 L98 36 M82 38 L66 42 M112 40 L94 52' stroke-width='0.9' stroke-opacity='0.65'/%3E%3Cpath d='M120 0 L58 26 M120 0 L95 60 M110 8 L86 12 M96 14 L82 6 M108 20 L114 34 M76 22 L62 16 M86 44 L76 56 M102 44 L112 58' stroke-width='0.65' stroke-opacity='0.45'/%3E%3Cpath d='M116 4 L104 16 L100 10 M92 22 L86 32 L78 28' stroke-width='0.6' stroke-opacity='0.5'/%3E%3C/g%3E%3C/svg%3E"),
+    /* Bottom-right fine crystalline frost branches */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23bae6fd' stroke-linecap='round'%3E%3Cpath d='M120 120 L74 74 M120 104 L94 94 M102 120 L92 92 M88 102 L68 96 M98 88 L108 70 M120 86 L96 78 M82 82 L64 78' stroke-width='0.9' stroke-opacity='0.65'/%3E%3Cpath d='M120 120 L56 96 M120 120 L96 58 M108 110 L86 108 M94 106 L82 114 M110 96 L114 82 M74 96 L62 104 M84 74 L74 62' stroke-width='0.65' stroke-opacity='0.45'/%3E%3C/g%3E%3C/svg%3E"),
+    /* Bottom-left fine crystalline frost branches */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23e0f2fe' stroke-linecap='round'%3E%3Cpath d='M0 120 L42 78 M0 104 L26 94 M18 120 L26 94 M32 102 L48 96 M20 88 L12 72 M0 86 L22 78' stroke-width='0.85' stroke-opacity='0.58'/%3E%3Cpath d='M0 120 L60 98 M0 120 L24 62 M12 110 L34 108 M26 106 L38 114 M10 96 L6 82' stroke-width='0.6' stroke-opacity='0.42'/%3E%3C/g%3E%3C/svg%3E"),
+    /* Radial corner frost mist fading smoothly to transparent */
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(224, 242, 254, 0.45) 0%,
+      rgba(186, 230, 253, 0.14) 22%,
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 100% 100%,
+      rgba(186, 230, 253, 0.42) 0%,
+      rgba(125, 211, 252, 0.12) 22%,
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 0% 100%,
+      rgba(224, 242, 254, 0.36) 0%,
+      rgba(186, 230, 253, 0.1) 20%,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 0% 0%,
+      rgba(224, 242, 254, 0.18) 0%,
+      transparent 28%
+    );
+}
+
+html[data-season="winter"] [data-winter="snow-card"]::before {
+  opacity: 0.21;
+  background-position:
+    top right,
+    bottom right,
+    bottom left,
+    center,
+    center,
+    center,
+    center;
+  background-size:
+    126px 126px,
+    134px 134px,
+    118px 118px,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
+
+html[data-season="winter"] [data-winter="card"]::before {
+  opacity: 0.16;
+  background-position:
+    top right,
+    bottom right,
+    bottom left,
+    center,
+    center,
+    center,
+    center;
+  background-size:
+    82px 82px,
+    88px 88px,
+    76px 76px,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
+
+html[data-season="winter"] [data-winter="modal"]::before {
+  opacity: 0.15;
+  background-position:
+    top right,
+    bottom right,
+    bottom left,
+    center,
+    center,
+    center,
+    center;
+  background-size:
+    120px 120px,
+    124px 124px,
+    110px 110px,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
+
+/* 5. Organic Top-Edge Snow Cap (::after on snow-card & chat-input)
+   Thin, organic, gently uneven #f0f9ff -> #bae6fd snow ridge inset horizontally
+   so it fits naturally between rounded corners without poking past them. */
+html[data-season="winter"] [data-winter="snow-card"]:not(.glow-effect)::after,
+html[data-season="winter"] [data-winter="chat-input"]::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 16px;
+  right: 16px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 2;
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% 100%;
+  filter: drop-shadow(0 2px 5px rgba(56, 189, 248, 0.2));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 14' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='snow' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='45%25' stop-color='%23f0f9ff'/%3E%3Cstop offset='100%25' stop-color='%23bae6fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 7.2 C16 4.1 34 3.4 58 4.8 C82 6.1 102 2.2 134 2.5 C166 2.8 184 5.9 216 5.2 C248 4.5 266 1.9 298 2.6 C332 3.3 356 5.8 380 4.5 C390 4.0 396 5.4 400 7.2 C394 8.2 384 7.8 372 8.7 C358 9.8 346 7.5 328 7.7 C308 8.0 296 10.6 278 9.4 C262 8.3 246 7.4 226 8.2 C204 9.1 190 7.4 166 7.8 C142 8.2 128 10.9 108 9.2 C90 7.7 74 7.4 54 8.5 C34 9.6 18 7.7 0 7.2 Z' fill='url(%23snow)' opacity='0.96'/%3E%3Cpath d='M6 6.4 C24 3.8 42 3.6 62 4.9 C84 6.2 104 2.6 134 2.8 C164 3.0 184 6.0 216 5.4 C248 4.8 266 2.3 298 2.9 C332 3.6 356 5.9 380 4.7 C388 4.3 393 5.0 396 6.0' fill='none' stroke='%23ffffff' stroke-width='0.9' stroke-opacity='0.85' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+html[data-season="winter"] [data-winter="chat-input"] {
+  position: relative;
+  z-index: 2;
+  background-color: rgba(10, 17, 32, 0.9);
+  border-top-color: rgba(186, 230, 253, 0.22);
+}
+
+html[data-season="winter"] [data-winter="chat-input"]::after {
+  left: 14px;
+  right: 14px;
+  height: 10px;
+}
+
+/* 6. Hero Aurora Borealis Keyframes & Layers */
+@keyframes winter-aurora-drift-a {
+  0% {
+    transform: translate3d(-8%, -6%, 0) rotate(-6deg) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) rotate(2deg) scale(1.07);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(10%, -3%, 0) rotate(8deg) scale(0.98);
+    opacity: 0.88;
+  }
+}
+
+@keyframes winter-aurora-drift-b {
+  0% {
+    transform: translate3d(9%, 4%, 0) rotate(5deg) scale(1.02);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(-4%, -5%, 0) rotate(-3deg) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-10%, 6%, 0) rotate(-8deg) scale(0.96);
+    opacity: 0.86;
+  }
+}
+
+@keyframes winter-aurora-drift-c {
+  0% {
+    transform: translate3d(0%, 6%, 0) scale(0.96);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(6%, -7%, 0) scale(1.08);
+    opacity: 0.95;
+  }
+}
+
+html[data-season="winter"] .winter-aurora-layer {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  mix-blend-mode: screen;
+}
+
+html[data-season="winter"] .winter-aurora-emerald {
+  top: 8%;
+  left: 8%;
+  width: min(760px, 85vw);
+  height: 420px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(16, 185, 129, 0.12) 0%,
+    rgba(16, 185, 129, 0.05) 45%,
+    transparent 74%
+  );
+  filter: blur(110px);
+  animation: winter-aurora-drift-a 19s ease-in-out infinite alternate;
+}
+
+html[data-season="winter"] .winter-aurora-sky {
+  top: 14%;
+  right: 6%;
+  width: min(780px, 88vw);
+  height: 440px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(56, 189, 248, 0.12) 0%,
+    rgba(56, 189, 248, 0.05) 46%,
+    transparent 74%
+  );
+  filter: blur(120px);
+  animation: winter-aurora-drift-b 22s ease-in-out infinite alternate;
+}
+
+html[data-season="winter"] .winter-aurora-indigo {
+  top: 26%;
+  left: 24%;
+  width: min(680px, 80vw);
+  height: 380px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(99, 102, 241, 0.08) 0%,
+    rgba(99, 102, 241, 0.03) 48%,
+    transparent 75%
+  );
+  filter: blur(130px);
+  animation: winter-aurora-drift-c 24s ease-in-out infinite alternate;
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="winter"] .winter-aurora-layer {
+    animation: none !important;
+  }
+
+  .winter-snow-canvas {
+    display: none !important;
+  }
+}

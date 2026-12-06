@@ -114,6 +114,7 @@ export default function Contact() {
             
             <div className="space-y-6">
               <a 
+                data-winter="snow-card" /* WINTER-TEMP */
                 href={`mailto:${personalInfo.email}`}
                 className="group flex items-center gap-6 p-6 rounded-xl bg-zinc-900/30 border border-zinc-800/80 hover:border-emerald-500/30 transition-all duration-300"
               >
@@ -127,6 +128,7 @@ export default function Contact() {
               </a>
 
               <a
+                data-winter="snow-card" /* WINTER-TEMP */
                 href={personalInfo.xAccount.url}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -157,6 +159,7 @@ export default function Contact() {
                   return (
                     <a
                       key={index}
+                      data-winter="frost-pill" /* WINTER-TEMP */
                       href={social.url}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -172,7 +175,11 @@ export default function Contact() {
           </div>
           
           <div className="w-full md:w-1/2">
-            <form onSubmit={handleSubmit} className="bg-zinc-900/20 border border-zinc-800/60 p-8 rounded-xl flex flex-col gap-6">
+            <form
+              data-winter="snow-card" /* WINTER-TEMP */
+              onSubmit={handleSubmit}
+              className="bg-zinc-900/20 border border-zinc-800/60 p-8 rounded-xl flex flex-col gap-6"
+            >
               <div className="flex flex-col gap-2">
                 <label htmlFor="name" className="text-xs font-mono uppercase tracking-wider text-zinc-500 ml-1">
                   Name
@@ -239,6 +246,7 @@ export default function Contact() {
       <div
         role="status"
         aria-live="polite"
+        data-winter="frost-toast" /* WINTER-TEMP */
         className={cn(
           "fixed top-20 right-4 sm:right-8 z-50 flex items-center gap-3 px-6 py-4 rounded-lg border bg-zinc-950/95 backdrop-blur-md shadow-2xl transition-all duration-500",
           toast

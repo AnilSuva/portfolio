@@ -11,8 +11,11 @@ import {
   ExternalLink,
   X,
   CornerDownLeft,
+  Snowflake, /* WINTER-TEMP */
 } from "lucide-react";
 import { personalInfo, projects } from "@/data/portfolio";
+import { WINTER_ENABLED } from "@/winter/config"; /* WINTER-TEMP */
+import { useWinter } from "@/winter/WinterProvider"; /* WINTER-TEMP */
 import {
   PORTFOLIO_EVENTS,
   openPortfolioChat,
@@ -22,11 +25,11 @@ import { cn } from "@/lib/utils";
 
 interface CommandItem {
   id: string;
-  group: "AI Digital Clone" | "Case Studies" | "Navigate" | "Links";
+  group: "AI Digital Clone" | "Case Studies" | "Navigate" | "Links" | "Theme"; /* WINTER-TEMP */
   title: string;
   subtitle: string;
   keywords: string;
-  icon: "sparkles" | "layers" | "hash" | "copy" | "external";
+  icon: "sparkles" | "layers" | "hash" | "copy" | "external" | "snowflake"; /* WINTER-TEMP */
   action: () => void;
   closeOnRun?: boolean;
 }
@@ -36,6 +39,7 @@ export default function CommandPalette() {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const { isWinter, toggleWinter } = useWinter(); /* WINTER-TEMP */
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -246,8 +250,20 @@ export default function CommandPalette() {
         })),
     ];
 
-    return [...aiCommands, ...caseStudyCommands, ...navCommands, ...linkCommands];
-  }, [copiedEmail]);
+    const themeCommands: CommandItem[] = WINTER_ENABLED /* WINTER-TEMP */
+      ? [{ /* WINTER-TEMP */
+          id: "winter-toggle", /* WINTER-TEMP */
+          group: "Theme", /* WINTER-TEMP */
+          title: "Toggle Winter UI (Snow / Normal)", /* WINTER-TEMP */
+          subtitle: isWinter ? "Active: Midnight Frost & Snow · Switch to Normal UI" : "Active: Normal Dark UI · Switch to Midnight Frost & Snow", /* WINTER-TEMP */
+          keywords: "winter snow frost midnight theme toggle dark mode aurora", /* WINTER-TEMP */
+          icon: "snowflake", /* WINTER-TEMP */
+          action: toggleWinter, /* WINTER-TEMP */
+        }] /* WINTER-TEMP */
+      : []; /* WINTER-TEMP */
+
+    return [...aiCommands, ...caseStudyCommands, ...navCommands, ...themeCommands, ...linkCommands]; /* WINTER-TEMP */
+  }, [copiedEmail, isWinter, toggleWinter]); /* WINTER-TEMP */
 
   const filteredCommands = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -315,6 +331,8 @@ export default function CommandPalette() {
         return <Copy className="w-4 h-4 text-zinc-400" />;
       case "external":
         return <ExternalLink className="w-4 h-4 text-zinc-400" />;
+      case "snowflake": /* WINTER-TEMP */
+        return <Snowflake className="w-4 h-4 text-sky-300" />; /* WINTER-TEMP */
       default:
         return <Hash className="w-4 h-4 text-zinc-400" />;
     }
@@ -329,11 +347,15 @@ export default function CommandPalette() {
       onClick={() => setIsOpen(false)}
     >
       <div
+        data-winter="modal" /* WINTER-TEMP */
         className="w-full max-w-xl rounded-2xl bg-zinc-950 border border-zinc-800 shadow-[0_24px_80px_rgba(0,0,0,0.9)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Header */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-zinc-800/80 bg-zinc-900/50">
+        <div
+          data-winter="panel-bar" /* WINTER-TEMP */
+          className="flex items-center gap-3 px-4 py-3.5 border-b border-zinc-800/80 bg-zinc-900/50"
+        >
           <Search className="w-4 h-4 text-emerald-400 shrink-0" />
           <input
             ref={inputRef}
@@ -405,7 +427,10 @@ export default function CommandPalette() {
         </div>
 
         {/* Footer Hints */}
-        <div className="flex items-center justify-between px-4 py-2.5 border-t border-zinc-800/80 bg-zinc-900/40 text-[11px] font-mono text-zinc-500">
+        <div
+          data-winter="panel-bar" /* WINTER-TEMP */
+          className="flex items-center justify-between px-4 py-2.5 border-t border-zinc-800/80 bg-zinc-900/40 text-[11px] font-mono text-zinc-500"
+        >
           <span>↑↓ navigate · Enter select</span>
           <span>Esc to close</span>
         </div>

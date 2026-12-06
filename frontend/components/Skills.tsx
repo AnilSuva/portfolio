@@ -57,7 +57,10 @@ export default function Skills({
           </div>
 
           {/* Category Filter Tabs */}
-          <div className="flex flex-wrap gap-2">
+          <div
+            data-winter="frost-bar" /* WINTER-TEMP */
+            className="flex flex-wrap gap-2"
+          >
             {CATEGORIES.map((category) => (
               <button
                 key={category}
@@ -78,7 +81,11 @@ export default function Skills({
 
         {/* Active Skill-to-Project Context Banner */}
         {selectedSkillObj && (
-          <div className="mb-8 p-4 sm:p-5 rounded-xl bg-zinc-900/60 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div
+            data-winter="card" /* WINTER-TEMP */
+            data-winter-static="true" /* WINTER-TEMP */
+            className="mb-8 p-4 sm:p-5 rounded-xl bg-zinc-900/60 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">
@@ -152,6 +159,8 @@ export default function Skills({
               <button
                 key={skill.name}
                 type="button"
+                data-winter="card" /* WINTER-TEMP */
+                data-winter-highlighted={isSelected ? "true" : undefined} /* WINTER-TEMP */
                 onClick={() => onSelectSkill(skill.name)}
                 aria-pressed={isSelected}
                 className={cn(

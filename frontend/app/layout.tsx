@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Outfit, Geist_Mono } from "next/font/google";
 import { siteMetadata, personalInfo } from "@/data/portfolio";
 import "./globals.css";
+import "../winter/winter.css"; /* WINTER-TEMP */
+import { WINTER_ENABLED } from "../winter/config"; /* WINTER-TEMP */
+import { WinterProvider } from "../winter/WinterProvider"; /* WINTER-TEMP */
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -61,6 +64,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-season={WINTER_ENABLED ? "winter" : undefined} /* WINTER-TEMP */
+      suppressHydrationWarning /* WINTER-TEMP */
       className={`${outfit.variable} ${geistMono.variable} h-full antialiased scroll-smooth`}
     >
       <head>
@@ -69,7 +74,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <WinterProvider>{children}</WinterProvider> {/* WINTER-TEMP */}
+      </body>
     </html>
   );
 }

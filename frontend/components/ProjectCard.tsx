@@ -32,6 +32,8 @@ export default function ProjectCard({
 
   return (
     <div
+      data-winter="snow-card" /* WINTER-TEMP */
+      data-winter-highlighted={isHighlighted ? "true" : undefined} /* WINTER-TEMP */
       className={cn(
         "group relative flex flex-col h-full bg-zinc-900/40 border transition-all duration-300 rounded-xl overflow-hidden",
         isHighlighted
@@ -41,7 +43,10 @@ export default function ProjectCard({
       )}
     >
       {/* Top Bar (Browser/Window aesthetic + Badge) */}
-      <div className="h-10 w-full border-b border-zinc-800/80 bg-zinc-950/60 flex items-center justify-between px-4 gap-2">
+      <div
+        data-winter="card-topbar" /* WINTER-TEMP */
+        className="h-10 w-full border-b border-zinc-800/80 bg-zinc-950/60 flex items-center justify-between px-4 gap-2"
+      >
         <div className="flex items-center gap-2">
           <div className="w-2.5 h-2.5 rounded-full bg-zinc-800 group-hover:bg-zinc-700 transition-colors" />
           <div className="w-2.5 h-2.5 rounded-full bg-zinc-800 group-hover:bg-zinc-700 transition-colors delay-75" />

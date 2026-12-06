@@ -23,11 +23,18 @@ export default function Education() {
               
               <div className="flex flex-col md:flex-row gap-6 md:gap-12 items-start relative z-10">
                 
-                <div className="hidden md:flex shrink-0 w-16 h-16 rounded-xl bg-zinc-900 border border-zinc-800 items-center justify-center text-zinc-500 group-hover:text-emerald-400 group-hover:border-emerald-500/30 transition-colors duration-500">
+                <div
+                  data-winter="card" /* WINTER-TEMP */
+                  data-winter-static="true" /* WINTER-TEMP */
+                  className="hidden md:flex shrink-0 w-16 h-16 rounded-xl bg-zinc-900 border border-zinc-800 items-center justify-center text-zinc-500 group-hover:text-emerald-400 group-hover:border-emerald-500/30 transition-colors duration-500"
+                >
                   <GraduationCap className="w-6 h-6" />
                 </div>
                 
-                <div className="flex-1 bg-zinc-900/20 border border-zinc-800/60 p-6 md:p-8 rounded-xl hover:border-zinc-700 transition-colors duration-300">
+                <div
+                  data-winter="snow-card" /* WINTER-TEMP */
+                  className="flex-1 bg-zinc-900/20 border border-zinc-800/60 p-6 md:p-8 rounded-xl hover:border-zinc-700 transition-colors duration-300"
+                >
                   <h3 className="text-xl md:text-2xl font-bold text-zinc-100 mb-2 group-hover:text-emerald-400 transition-colors">
                     {edu.degree}
                   </h3>

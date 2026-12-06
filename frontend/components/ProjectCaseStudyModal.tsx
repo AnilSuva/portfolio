@@ -62,11 +62,15 @@ export default function ProjectCaseStudyModal({
       onClick={onClose}
     >
       <div
+        data-winter="modal" /* WINTER-TEMP */
         className="relative w-full max-w-3xl max-h-[88vh] flex flex-col rounded-2xl bg-zinc-950 border border-zinc-800 shadow-[0_24px_80px_rgba(0,0,0,0.9)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Window Header */}
-        <div className="flex items-start justify-between gap-4 px-6 py-5 bg-zinc-900/70 border-b border-zinc-800/80">
+        <div
+          data-winter="panel-bar" /* WINTER-TEMP */
+          className="flex items-start justify-between gap-4 px-6 py-5 bg-zinc-900/70 border-b border-zinc-800/80"
+        >
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5 mb-2">
               <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
@@ -98,7 +102,10 @@ export default function ProjectCaseStudyModal({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 px-6 pt-3 pb-0 border-b border-zinc-800/80 bg-zinc-950">
+        <div
+          data-winter="panel-bar" /* WINTER-TEMP */
+          className="flex items-center gap-2 px-6 pt-3 pb-0 border-b border-zinc-800/80 bg-zinc-950"
+        >
           <button
             type="button"
             onClick={() => setActiveTab("architecture")}
@@ -152,6 +159,7 @@ export default function ProjectCaseStudyModal({
                   {project.architectureFlow.map((node, idx) => (
                     <div
                       key={node.layer}
+                      data-winter="card" /* WINTER-TEMP */
                       className="relative flex flex-col p-4 rounded-xl bg-zinc-900/50 border border-zinc-800/90"
                     >
                       <div className="flex items-center justify-between mb-1.5">
@@ -234,6 +242,7 @@ export default function ProjectCaseStudyModal({
                   {activeCatalogGroup.items.map((game) => (
                     <div
                       key={game.name}
+                      data-winter="card" /* WINTER-TEMP */
                       className="p-4 rounded-xl bg-zinc-900/40 border border-zinc-800/80 flex flex-col gap-1.5"
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -256,7 +265,10 @@ export default function ProjectCaseStudyModal({
         </div>
 
         {/* Modal Action Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 bg-zinc-900/60 border-t border-zinc-800/80">
+        <div
+          data-winter="panel-bar" /* WINTER-TEMP */
+          className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 bg-zinc-900/60 border-t border-zinc-800/80"
+        >
           <button
             type="button"
             onClick={() => {
