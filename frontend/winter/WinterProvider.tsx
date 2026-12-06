@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { WINTER_ENABLED, WINTER_STORAGE_KEY } from "./config";
+import { applyFrostTextures, clearFrostTextures } from "./frostTextures";
 import SnowfallCanvas from "./SnowfallCanvas";
 
 interface WinterContextValue {
@@ -71,8 +72,10 @@ export function WinterProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     if (WINTER_ENABLED && isWinter) {
       root.setAttribute("data-season", "winter");
+      applyFrostTextures(root);
     } else {
       root.removeAttribute("data-season");
+      clearFrostTextures(root);
     }
   }, [isWinter]);
 

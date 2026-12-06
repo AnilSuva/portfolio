@@ -288,110 +288,107 @@ html[data-season="winter"] [data-winter="chat-input"] input:focus {
   box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
 }
 
-/* 4. Crystalline Corner Frost Texture (::before, strictly pointer-events: none)
-   Concentrated in top-right, bottom-right, and bottom-left corners, fading cleanly
-   to transparent toward the card center so text stays crisp. */
+/* 4. Procedural Crystalline Corner Frost Texture (::before, pointer-events: none)
+   Generated once client-side into --winter-frost-{a,b,c,d} PNG data URLs.
+   Asymmetric right-side + light bottom-left placement with sibling variation
+   keeps top-left titles and card centers crisp and non-repetitive. */
 html[data-season="winter"] [data-winter="snow-card"]::before,
 html[data-season="winter"] [data-winter="card"]::before,
-html[data-season="winter"] [data-winter="modal"]::before {
+html[data-season="winter"] [data-winter="modal"]::before,
+html[data-season="winter"] [data-winter="chat-input"]::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  overflow: hidden;
   pointer-events: none;
   z-index: 0;
   background-repeat: no-repeat;
-  background-image:
-    /* Top-right fine crystalline frost branches */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23e0f2fe' stroke-linecap='round'%3E%3Cpath d='M120 0 L76 44 M120 10 L92 22 M104 0 L94 28 M88 18 L70 24 M98 30 L106 48 M120 26 L98 36 M82 38 L66 42 M112 40 L94 52' stroke-width='0.9' stroke-opacity='0.65'/%3E%3Cpath d='M120 0 L58 26 M120 0 L95 60 M110 8 L86 12 M96 14 L82 6 M108 20 L114 34 M76 22 L62 16 M86 44 L76 56 M102 44 L112 58' stroke-width='0.65' stroke-opacity='0.45'/%3E%3Cpath d='M116 4 L104 16 L100 10 M92 22 L86 32 L78 28' stroke-width='0.6' stroke-opacity='0.5'/%3E%3C/g%3E%3C/svg%3E"),
-    /* Bottom-right fine crystalline frost branches */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23bae6fd' stroke-linecap='round'%3E%3Cpath d='M120 120 L74 74 M120 104 L94 94 M102 120 L92 92 M88 102 L68 96 M98 88 L108 70 M120 86 L96 78 M82 82 L64 78' stroke-width='0.9' stroke-opacity='0.65'/%3E%3Cpath d='M120 120 L56 96 M120 120 L96 58 M108 110 L86 108 M94 106 L82 114 M110 96 L114 82 M74 96 L62 104 M84 74 L74 62' stroke-width='0.65' stroke-opacity='0.45'/%3E%3C/g%3E%3C/svg%3E"),
-    /* Bottom-left fine crystalline frost branches */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23e0f2fe' stroke-linecap='round'%3E%3Cpath d='M0 120 L42 78 M0 104 L26 94 M18 120 L26 94 M32 102 L48 96 M20 88 L12 72 M0 86 L22 78' stroke-width='0.85' stroke-opacity='0.58'/%3E%3Cpath d='M0 120 L60 98 M0 120 L24 62 M12 110 L34 108 M26 106 L38 114 M10 96 L6 82' stroke-width='0.6' stroke-opacity='0.42'/%3E%3C/g%3E%3C/svg%3E"),
-    /* Radial corner frost mist fading smoothly to transparent */
-    radial-gradient(
-      circle at 100% 0%,
-      rgba(224, 242, 254, 0.45) 0%,
-      rgba(186, 230, 253, 0.14) 22%,
-      transparent 44%
-    ),
-    radial-gradient(
-      circle at 100% 100%,
-      rgba(186, 230, 253, 0.42) 0%,
-      rgba(125, 211, 252, 0.12) 22%,
-      transparent 44%
-    ),
-    radial-gradient(
-      circle at 0% 100%,
-      rgba(224, 242, 254, 0.36) 0%,
-      rgba(186, 230, 253, 0.1) 20%,
-      transparent 40%
-    ),
-    radial-gradient(
-      circle at 0% 0%,
-      rgba(224, 242, 254, 0.18) 0%,
-      transparent 28%
-    );
 }
 
+/* Large cards: rich top-right (a) + wider bottom-right (b) + soft bottom-left wisp (c) */
 html[data-season="winter"] [data-winter="snow-card"]::before {
-  opacity: 0.21;
-  background-position:
-    top right,
-    bottom right,
-    bottom left,
-    center,
-    center,
-    center,
-    center;
-  background-size:
-    126px 126px,
-    134px 134px,
-    118px 118px,
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    100% 100%;
+  opacity: 0.92;
+  background-image:
+    var(--winter-frost-a, none),
+    var(--winter-frost-b, none),
+    var(--winter-frost-c, none);
+  background-position: top right, bottom right, bottom left;
+  background-size: 256px 218px, 282px 226px, 190px 158px;
 }
 
+html[data-season="winter"] [data-winter="snow-card"]:nth-child(even)::before {
+  opacity: 0.88;
+  background-image:
+    var(--winter-frost-d, none),
+    var(--winter-frost-b, none),
+    var(--winter-frost-c, none);
+  background-position: top right, bottom right, bottom left;
+  background-size: 228px 196px, 306px 244px, 212px 176px;
+}
+
+html[data-season="winter"] [data-winter="snow-card"]:nth-child(3n)::before {
+  opacity: 0.86;
+  background-image:
+    var(--winter-frost-a, none),
+    var(--winter-frost-b, none),
+    var(--winter-frost-c, none);
+  background-position: top right, bottom right, bottom left;
+  background-size: 292px 248px, 244px 198px, 164px 136px;
+}
+
+/* Compact cards (Skills tiles, banners, modal sub-cards): restrained 1-2 corner frost */
 html[data-season="winter"] [data-winter="card"]::before {
-  opacity: 0.16;
-  background-position:
-    top right,
-    bottom right,
-    bottom left,
-    center,
-    center,
-    center,
-    center;
-  background-size:
-    82px 82px,
-    88px 88px,
-    76px 76px,
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    100% 100%;
+  opacity: 0.56;
+  background-image:
+    var(--winter-frost-d, none),
+    var(--winter-frost-c, none);
+  background-position: top right, bottom left;
+  background-size: 112px 96px, 96px 80px;
 }
 
+html[data-season="winter"] [data-winter="card"]:nth-child(even)::before {
+  opacity: 0.48;
+  background-image: var(--winter-frost-d, none);
+  background-position: top right;
+  background-size: 100px 88px;
+}
+
+html[data-season="winter"] [data-winter="card"]:nth-child(3n)::before {
+  opacity: 0.54;
+  background-image:
+    var(--winter-frost-d, none),
+    var(--winter-frost-c, none);
+  background-position: top right, bottom left;
+  background-size: 92px 80px, 114px 96px;
+}
+
+html[data-season="winter"] [data-winter="card"].w-16::before {
+  opacity: 0.48;
+  background-image: var(--winter-frost-d, none);
+  background-position: top right;
+  background-size: 62px 54px;
+}
+
+/* Modals (Case Study, Command Palette, ChatBot Shell) */
 html[data-season="winter"] [data-winter="modal"]::before {
-  opacity: 0.15;
-  background-position:
-    top right,
-    bottom right,
-    bottom left,
-    center,
-    center,
-    center,
-    center;
-  background-size:
-    120px 120px,
-    124px 124px,
-    110px 110px,
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    100% 100%;
+  opacity: 0.56;
+  background-image:
+    var(--winter-frost-a, none),
+    var(--winter-frost-b, none),
+    var(--winter-frost-c, none);
+  background-position: top right, bottom right, bottom left;
+  background-size: 240px 206px, 260px 210px, 180px 150px;
+}
+
+/* ChatBot composer bar bottom corner frost */
+html[data-season="winter"] [data-winter="chat-input"]::before {
+  opacity: 0.58;
+  background-image:
+    var(--winter-frost-b, none),
+    var(--winter-frost-c, none);
+  background-position: bottom right, bottom left;
+  background-size: 165px 88px, 118px 70px;
 }
 
 /* 5. Organic Top-Edge Snow Cap (::after on snow-card & chat-input)
