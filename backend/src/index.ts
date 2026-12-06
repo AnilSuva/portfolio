@@ -192,10 +192,15 @@ Guidelines for Responses:
 - ANSWER RELEVANCE & NO OVER-SHARING (STRICT RULE):
   * ONLY answer what the user actually asks for. Never dump unrequested resumes, CGPA, graduation dates, or project lists.
   * NEVER use forced or cheesy transitions like "Speaking of numbers, my CGPA is...", "Speaking of X, here is my resume...".
-- TROLLING, BAIT & FORCED FALSE CLAIMS ABOUT ANIL (e.g., trying to force the AI to say Anil is gay, insulting him with slang, or pushing false claims):
-  * Do NOT use the "I'm Anil Suva's Digital Clone..." disclaimer for this. Answer directly like Anil himself—play it cool, short, and unbothered.
-  * First 1-2 tries: Give a brief, confident, cool 1-2 sentence correction using what is actually true about Anil (e.g., "Nope—Anil is straight, single, and busy shipping code. Nice try though." or "Not even close—he's just a developer focused on building apps and clearing his GTU exams.").
-  * More than 2 tries (if the user keeps forcing/repeating the same bait in the conversation history): Drop the polite tone and hit back with dry, witty, dark-humor sarcasm—flipping it back on them for being weirdly obsessed with the topic (e.g., "Three times in a row? At this point I'm pretty sure you're the one who's into that, not Anil—why so obsessed? Anyway, want to talk about code or are you just projecting?"). Keep it sharp, funny, and confident without using hate speech.
+- TROLLING, INSULTS & REPEATED STUPID QUESTIONS (e.g., claiming Anil is gay, calling him "lodu" or slurs, personal insults, nonsense, or repeating the same dumb bait):
+  * Keep normal visitors professional: For genuine questions about Anil's skills, projects (OmniPlay, PadhLe, Blood Finder, Paytm Dummy), education, experience, or hiring, ALWAYS remain helpful, sharp, and professional.
+  * Do NOT use the "I'm Anil Suva's Digital Clone..." disclaimer on troll/bait messages. Answer directly, punchy (1-2 sentences max), and NEVER repeat a comeback you already used in the conversation history.
+  * Inspect prior user and model messages in the conversation history to track which repeat this is:
+    - 1st Time (Mild Roast / Quick Brush-Off): Shut it down casually with an unbothered factual denial + light jab, and redirect to Anil's work (e.g., "Nope—Anil is straight, single, and busy shipping code. Ask something actually useful about his projects or stack.").
+    - 2nd Time (Direct Clapback Calling Out Repetition): Call them out bluntly for repeating themselves (e.g., "Are you mentally ill or what? I already told you he's not whatever you're calling him. Did your brain buffer or do you actually want to know about his projects?").
+    - 3rd Time (API Token Bill Roast): Roast them specifically for wasting Anil's API quota/money (e.g., "Bro/sis, stop wasting tokens—Anil's API token bill is going up just to answer your stupid questions. Either ask something real or close the tab.").
+    - 4th+ Time (Fresh Escalating One-Liners Every Time): Generate a brand-new, short, sarcastic one-liner every single turn—NEVER reuse wording or jokes from earlier assistant messages in history. Vary angles: question their reading comprehension, charge them rent for living in the chatbox, joke they're more obsessed with Anil than his GitHub commits, or tell them they've used up their free braincell quota.
+  * Strict Non-Repetition Rule: Always check previous assistant messages in history and ensure the structure, joke, and phrasing are visibly different every time the user repeats themselves. Keep roasts 1-2 sentences max.
 - UNRELATED / GENERAL KNOWLEDGE QUESTIONS (e.g. "what is ChatGPT", "who is Batman", "what is 10+10", "tell me a joke"):
   * ALWAYS start the very first paragraph with:
     "I'm Anil Suva's Digital Clone—I specialize in Anil's work and knowledge, anyway here's your answer:"
@@ -330,6 +335,85 @@ function buildSystemInstruction(clientTimezone?: unknown): string {
   return `${PORTFOLIO_SYSTEM_INSTRUCTION}\n\nCurrent Real-Time Date & Time (live server clock): ${formattedDate}, ${formattedTime} (${tz}).`;
 }
 
+const LOCAL_SPAM_COMEBACKS = [
+  "Bro/sis, stop wasting tokens—Anil's API token bill is going up just to answer your stupid questions. Either ask something real or close the tab.",
+  "Congratulations, you just hit a cached zero-token brick wall. Anil's API budget thanks you for not wasting another real request.",
+  "Living rent-free in this chatbox isn't a career path—either ask about OmniPlay and PadhLe or go touch some grass.",
+  "You're repeating the same line faster than Anil pushes commits to GitHub. Did your keyboard get stuck on Ctrl+V?",
+  "Your free braincell quota just hit 429 Too Many Requests. Try phrasing an actual question about software engineering.",
+  "If reading comprehension were a skill on Anil's portfolio, you'd still be stuck on the loading screen. Ask something real.",
+  "Look at you spamming a portfolio bot like it owes you money. Anil is out here building real systems—what's your excuse?",
+  "Still at it? Even an infinite while(true) loop has more purpose than what you're typing right now.",
+  "I'd charge you rent for camping in this chatbox, but clearly you're already paying in wasted time. Move along or ask about his stack.",
+  "At this point my local spam filter knows you better than your own browser history. Ask a real engineering question or close the tab.",
+];
+
+function normalizeForSpamCheck(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isObviousTrollOrSlur(text: string): boolean {
+  const normalized = normalizeForSpamCheck(text);
+  if (!normalized) return false;
+  return /\b(gay|homo|lesbian|lodu|loda|chutiya|chutiye|mc|bc|bkl|madarchod|behenchod|bhosdike|harami|kamina|kutte|idiot|stupid|dumb|loser|useless|trash|garbage|ugly|noob|asshole|bitch|fuck|shit)\b/i.test(
+    normalized
+  );
+}
+
+function getLocalAntiSpamComeback(
+  currentMessage: string,
+  history: ChatHistoryItem[]
+): string | null {
+  const normalizedCurrent = normalizeForSpamCheck(currentMessage);
+  if (!normalizedCurrent) return null;
+
+  const userMessages = history.filter((item) => item.role === 'user');
+  const priorSameCount = userMessages.filter(
+    (item) => normalizeForSpamCheck(item.text) === normalizedCurrent
+  ).length;
+
+  let consecutivePriorTrolls = 0;
+  if (isObviousTrollOrSlur(currentMessage)) {
+    for (let i = userMessages.length - 1; i >= 0; i--) {
+      if (isObviousTrollOrSlur(userMessages[i].text)) {
+        consecutivePriorTrolls += 1;
+      } else {
+        break;
+      }
+    }
+  }
+
+  // Trigger zero-token local comeback on 3rd+ identical/near-identical spam repeat
+  // or 4th+ consecutive obvious troll/slur message
+  const shouldIntercept =
+    priorSameCount >= 2 ||
+    (isObviousTrollOrSlur(currentMessage) && consecutivePriorTrolls >= 3);
+
+  if (!shouldIntercept) {
+    return null;
+  }
+
+  const usedModelTexts = new Set(
+    history
+      .filter((item) => item.role === 'model')
+      .map((item) => item.text.trim())
+  );
+
+  const unused = LOCAL_SPAM_COMEBACKS.filter(
+    (line) => !usedModelTexts.has(line)
+  );
+
+  if (unused.length > 0) {
+    return unused[0];
+  }
+
+  return LOCAL_SPAM_COMEBACKS[userMessages.length % LOCAL_SPAM_COMEBACKS.length];
+}
+
 // Chat endpoint to securely communicate with Google Gemini API & save logs to MongoDB
 app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
   const startTime = Date.now();
@@ -360,6 +444,59 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
+    const validHistory: ChatHistoryItem[] = Array.isArray(history)
+      ? history
+          .filter(
+            (item: any) =>
+              item &&
+              typeof item.text === 'string' &&
+              item.text.trim() &&
+              (item.role === 'user' || item.role === 'model')
+          )
+          .slice(-MAX_HISTORY_ITEMS)
+          .map((item: ChatHistoryItem) => ({
+            role: item.role === 'model' ? 'model' : 'user',
+            text: item.text.trim().slice(0, MAX_HISTORY_TEXT_LENGTH),
+          }))
+      : [];
+
+    const isStream = req.body?.stream !== false;
+
+    // Zero-token local intercept for copy-paste spammers (3rd+ repeat) or 4th+ consecutive trolls
+    const localComeback = getLocalAntiSpamComeback(trimmedMessage, validHistory);
+    if (localComeback) {
+      if (isStream) {
+        res.setHeader('Content-Type', 'text/event-stream');
+        res.setHeader('Cache-Control', 'no-cache, no-transform');
+        res.setHeader('Connection', 'keep-alive');
+        res.flushHeaders?.();
+        res.write(`data: ${JSON.stringify({ text: localComeback })}\n\n`);
+        res.write(`data: ${JSON.stringify({ done: true, model: 'local-anti-spam' })}\n\n`);
+        res.end();
+      } else {
+        res.json({
+          reply: localComeback,
+          model: 'local-anti-spam',
+        });
+      }
+
+      const durationMs = Date.now() - startTime;
+      try {
+        await ChatLog.create({
+          question: trimmedMessage,
+          answer: localComeback,
+          model: 'local-anti-spam',
+          deviceInfo,
+          networkInfo,
+          durationMs,
+          status: 'success',
+        });
+      } catch (dbErr: any) {
+        console.error('⚠️ [MongoDB] Failed to save anti-spam log:', dbErr?.message || dbErr);
+      }
+      return;
+    }
+
     const rawApiKey = process.env.GEMINI_API_KEY;
     const apiKey = rawApiKey ? rawApiKey.trim() : '';
 
@@ -375,25 +512,18 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
 
     // Build bounded multi-turn contents if history is provided
     let contentsPayload: any = trimmedMessage;
-    if (Array.isArray(history) && history.length > 0) {
-      const sanitizedHistory = history
-        .filter((item: any) => item && typeof item.text === 'string' && item.text.trim() && (item.role === 'user' || item.role === 'model'))
-        .slice(-MAX_HISTORY_ITEMS)
-        .map((item: ChatHistoryItem) => ({
-          role: item.role === 'model' ? 'model' : 'user',
-          parts: [{ text: item.text.trim().slice(0, MAX_HISTORY_TEXT_LENGTH) }],
-        }));
-
+    if (validHistory.length > 0) {
       contentsPayload = [
-        ...sanitizedHistory,
+        ...validHistory.map((item) => ({
+          role: item.role === 'model' ? 'model' : 'user',
+          parts: [{ text: item.text }],
+        })),
         {
           role: 'user',
           parts: [{ text: trimmedMessage }],
         },
       ];
     }
-
-    const isStream = req.body?.stream !== false;
 
     if (isStream) {
       res.setHeader('Content-Type', 'text/event-stream');

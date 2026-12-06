@@ -70,30 +70,50 @@ export default function ChatBot() {
   const [showNotificationBadge, setShowNotificationBadge] = useState(true);
   const [hasUnreadPrompt, setHasUnreadPrompt] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [mobileViewport, setMobileViewport] = useState<{
-    height: number;
-    top: number;
-  } | null>(null);
-
+  const modalRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const streamTargetRef = useRef("");
   const isStreamingRef = useRef(false);
   const currentDisplayedRef = useRef("");
-  const shouldAutoScrollRef = useRef(true);
+  const isAtBottomRef = useRef(true);
+  const scrollPrevClientHeightRef = useRef(0);
+  const scrollPrevScrollTopRef = useRef(0);
+  const focusPinRafRef = useRef<number | null>(null);
+  const focusPinTimeoutRef = useRef<number | null>(null);
   const handleSendRef = useRef<(textToSend?: string) => void>(() => {});
 
+  const pinMessagesToBottomInstant = useCallback(() => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+    scrollPrevClientHeightRef.current = el.clientHeight;
+    scrollPrevScrollTopRef.current = el.scrollTop;
+  }, []);
+
+  const cancelFocusPinTimers = useCallback(() => {
+    if (focusPinRafRef.current !== null) {
+      cancelAnimationFrame(focusPinRafRef.current);
+      focusPinRafRef.current = null;
+    }
+    if (focusPinTimeoutRef.current !== null) {
+      window.clearTimeout(focusPinTimeoutRef.current);
+      focusPinTimeoutRef.current = null;
+    }
+  }, []);
+
   const openChat = useCallback(() => {
+    isAtBottomRef.current = true;
     setIsOpen(true);
     setShowNotificationBadge(false);
     setHasUnreadPrompt(false);
   }, []);
 
   const closeChat = useCallback(() => {
+    cancelFocusPinTimers();
     setIsOpen(false);
-    setMobileViewport(null);
-  }, []);
+  }, [cancelFocusPinTimers]);
 
   const toggleChat = () => {
     if (!isOpen) {
@@ -104,74 +124,155 @@ export default function ChatBot() {
   };
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      cancelFocusPinTimers();
+      return;
+    }
+
+    isAtBottomRef.current = true;
 
     const rafId = requestAnimationFrame(() => {
-      shouldAutoScrollRef.current = true;
-      messagesEndRef.current?.scrollIntoView({ behavior: "auto" });
-      // Avoid auto-opening the virtual keyboard on mobile when the user first opens chat
-      if (window.innerWidth >= 640) {
-        inputRef.current?.focus();
+      if (window.innerWidth < 640) {
+        pinMessagesToBottomInstant();
+        return;
       }
+
+      messagesEndRef.current?.scrollIntoView({ behavior: "auto" });
+      inputRef.current?.focus();
     });
 
     return () => cancelAnimationFrame(rafId);
-  }, [isOpen]);
+  }, [isOpen, cancelFocusPinTimers, pinMessagesToBottomInstant]);
 
   useEffect(() => {
     if (!isOpen) return;
 
+    const mobileQuery = window.matchMedia("(max-width: 639px)");
+    const vv = window.visualViewport;
     let wasMobileLocked = false;
-    let previousOverflow = "";
+    let previousBodyOverflow = "";
+    let viewportPinRafId: number | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    let prevMessagesClientHeight = messagesContainerRef.current?.clientHeight ?? 0;
+
+    const cancelViewportPinRaf = () => {
+      if (viewportPinRafId !== null) {
+        cancelAnimationFrame(viewportPinRafId);
+        viewportPinRafId = null;
+      }
+    };
+
+    const schedulePinToBottom = () => {
+      cancelViewportPinRaf();
+      viewportPinRafId = requestAnimationFrame(() => {
+        viewportPinRafId = null;
+        if (!mobileQuery.matches || !isAtBottomRef.current) return;
+        pinMessagesToBottomInstant();
+      });
+    };
+
+    const clearInlineModalOverrides = () => {
+      const modal = modalRef.current;
+      if (!modal) return;
+      modal.style.height = "";
+      modal.style.top = "";
+    };
+
+    const unlockBodyIfNeeded = () => {
+      if (!wasMobileLocked) return;
+      document.body.style.overflow = previousBodyOverflow;
+      wasMobileLocked = false;
+    };
 
     const lockBodyIfMobile = () => {
-      const isMobile = window.innerWidth < 640;
-      if (isMobile && !wasMobileLocked) {
-        previousOverflow = document.body.style.overflow;
+      if (mobileQuery.matches && !wasMobileLocked) {
+        previousBodyOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         wasMobileLocked = true;
-      } else if (!isMobile && wasMobileLocked) {
-        document.body.style.overflow = previousOverflow;
-        wasMobileLocked = false;
+      } else if (!mobileQuery.matches) {
+        unlockBodyIfNeeded();
       }
     };
 
-    const syncViewport = () => {
-      lockBodyIfMobile();
-
-      if (window.innerWidth >= 640) {
-        setMobileViewport(null);
+    const syncMobileModalGeometry = () => {
+      const modal = modalRef.current;
+      if (!modal) return;
+      if (!mobileQuery.matches || !vv) {
+        clearInlineModalOverrides();
         return;
       }
+      modal.style.height = `${vv.height}px`;
+      modal.style.top = `${vv.offsetTop}px`;
+    };
 
-      const vv = window.visualViewport;
-      if (vv) {
-        setMobileViewport({ height: vv.height, top: vv.offsetTop });
-      } else {
-        setMobileViewport({ height: window.innerHeight, top: 0 });
-      }
-
-      if (shouldAutoScrollRef.current) {
-        messagesEndRef.current?.scrollIntoView({ behavior: "auto" });
+    const handleVisualViewportResize = () => {
+      if (!mobileQuery.matches) return;
+      syncMobileModalGeometry();
+      if (isAtBottomRef.current) {
+        schedulePinToBottom();
       }
     };
 
-    const vv = window.visualViewport;
-    vv?.addEventListener("resize", syncViewport);
-    vv?.addEventListener("scroll", syncViewport);
-    window.addEventListener("resize", syncViewport);
-    const rafId = requestAnimationFrame(syncViewport);
+    const handleVisualViewportScroll = () => {
+      if (!mobileQuery.matches) return;
+      syncMobileModalGeometry();
+    };
+
+    const attachMobileObservers = () => {
+      vv?.addEventListener("resize", handleVisualViewportResize);
+      vv?.addEventListener("scroll", handleVisualViewportScroll);
+
+      const messagesEl = messagesContainerRef.current;
+      if (messagesEl && typeof ResizeObserver !== "undefined" && !resizeObserver) {
+        prevMessagesClientHeight = messagesEl.clientHeight;
+        resizeObserver = new ResizeObserver(() => {
+          if (!mobileQuery.matches) return;
+          const nextHeight = messagesEl.clientHeight;
+          if (nextHeight < prevMessagesClientHeight && isAtBottomRef.current) {
+            schedulePinToBottom();
+          }
+          prevMessagesClientHeight = nextHeight;
+        });
+        resizeObserver.observe(messagesEl);
+      }
+    };
+
+    const detachMobileObservers = () => {
+      cancelViewportPinRaf();
+      cancelFocusPinTimers();
+      vv?.removeEventListener("resize", handleVisualViewportResize);
+      vv?.removeEventListener("scroll", handleVisualViewportScroll);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
+    };
+
+    const applyMode = () => {
+      lockBodyIfMobile();
+      if (mobileQuery.matches) {
+        syncMobileModalGeometry();
+        attachMobileObservers();
+      } else {
+        detachMobileObservers();
+        clearInlineModalOverrides();
+      }
+    };
+
+    const handleMediaChange = () => {
+      applyMode();
+    };
+
+    applyMode();
+    mobileQuery.addEventListener("change", handleMediaChange);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      vv?.removeEventListener("resize", syncViewport);
-      vv?.removeEventListener("scroll", syncViewport);
-      window.removeEventListener("resize", syncViewport);
-      if (wasMobileLocked) {
-        document.body.style.overflow = previousOverflow;
-      }
+      mobileQuery.removeEventListener("change", handleMediaChange);
+      detachMobileObservers();
+      clearInlineModalOverrides();
+      unlockBodyIfNeeded();
     };
-  }, [isOpen]);
+  }, [isOpen, cancelFocusPinTimers, pinMessagesToBottomInstant]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -185,17 +286,57 @@ export default function ChatBot() {
   }, [isOpen, closeChat]);
 
   useEffect(() => {
-    if (isOpen && shouldAutoScrollRef.current) {
-      messagesEndRef.current?.scrollIntoView({
-        behavior: streamingMessageId ? "auto" : "smooth",
-      });
+    if (!isOpen || !isAtBottomRef.current) return;
+
+    if (window.innerWidth < 640) {
+      pinMessagesToBottomInstant();
+      return;
     }
-  }, [messages, isLoading, isOpen, streamingMessageId]);
+
+    messagesEndRef.current?.scrollIntoView({
+      behavior: streamingMessageId ? "auto" : "smooth",
+    });
+  }, [messages, isLoading, isOpen, streamingMessageId, pinMessagesToBottomInstant]);
 
   const handleMessagesScroll = () => {
     const el = messagesContainerRef.current;
     if (!el) return;
-    shouldAutoScrollRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+
+    const isMobile = window.innerWidth < 640;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+
+    if (
+      isMobile &&
+      el.clientHeight < scrollPrevClientHeightRef.current &&
+      el.scrollTop >= scrollPrevScrollTopRef.current - 2
+    ) {
+      scrollPrevClientHeightRef.current = el.clientHeight;
+      scrollPrevScrollTopRef.current = el.scrollTop;
+      return;
+    }
+
+    scrollPrevClientHeightRef.current = el.clientHeight;
+    scrollPrevScrollTopRef.current = el.scrollTop;
+    isAtBottomRef.current = distanceFromBottom <= 80;
+  };
+
+  const handleInputFocus = () => {
+    if (window.innerWidth >= 640 || !isAtBottomRef.current) return;
+
+    const snapIfAtBottom = () => {
+      if (window.innerWidth >= 640 || !isAtBottomRef.current) return;
+      pinMessagesToBottomInstant();
+    };
+
+    cancelFocusPinTimers();
+    focusPinRafRef.current = requestAnimationFrame(() => {
+      focusPinRafRef.current = null;
+      snapIfAtBottom();
+    });
+    focusPinTimeoutRef.current = window.setTimeout(() => {
+      focusPinTimeoutRef.current = null;
+      snapIfAtBottom();
+    }, 220);
   };
 
   // Listen for global custom event to open chat (and optionally send a pre-seeded prompt)
@@ -238,7 +379,7 @@ export default function ChatBot() {
       timestamp: getFormattedTime(),
     };
 
-    shouldAutoScrollRef.current = true;
+    isAtBottomRef.current = true;
     // Add user message to state
     setMessages((prev) => [...prev, userMessage]);
     setInputValue("");
@@ -472,6 +613,7 @@ export default function ChatBot() {
   };
 
   const clearChat = () => {
+    isAtBottomRef.current = true;
     setMessages([INITIAL_MESSAGE]);
   };
 
@@ -687,12 +829,8 @@ export default function ChatBot() {
       {/* Chat Window Modal (Full-screen on mobile, floating card on sm+) */}
       {isOpen && (
         <div
+          ref={modalRef}
           data-winter="modal" /* WINTER-TEMP */
-          style={
-            mobileViewport
-              ? { height: `${mobileViewport.height}px`, top: `${mobileViewport.top}px` }
-              : undefined
-          }
           className="fixed top-0 left-0 right-0 h-[100dvh] w-full sm:top-auto sm:left-auto sm:bottom-24 sm:right-6 z-50 sm:w-[410px] sm:h-[580px] sm:max-h-[80vh] flex flex-col rounded-none sm:rounded-2xl bg-zinc-950 sm:bg-zinc-950/95 border-0 sm:border sm:border-zinc-800/90 sm:shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl overflow-hidden animate-in fade-in sm:slide-in-from-bottom-4 duration-200"
         >
           {/* Header */}
@@ -740,7 +878,7 @@ export default function ChatBot() {
           <div
             ref={messagesContainerRef}
             onScroll={handleMessagesScroll}
-            className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 scroll-smooth text-sm"
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4 sm:scroll-smooth text-sm"
           >
             {messages.map((message) => {
               const isUser = message.role === "user";
@@ -863,6 +1001,7 @@ export default function ChatBot() {
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
+                onFocus={handleInputFocus}
                 onKeyDown={handleKeyDown}
                 placeholder="Ask about OmniPlay, resume, or skills..."
                 disabled={isLoading || !!streamingMessageId}
