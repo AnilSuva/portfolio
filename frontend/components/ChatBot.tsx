@@ -151,9 +151,17 @@ export default function ChatBot() {
     const vv = window.visualViewport;
     let wasMobileLocked = false;
     let previousBodyOverflow = "";
+    let viewportSyncRafId: number | null = null;
     let viewportPinRafId: number | null = null;
     let resizeObserver: ResizeObserver | null = null;
     let prevMessagesClientHeight = messagesContainerRef.current?.clientHeight ?? 0;
+
+    const cancelViewportSyncRaf = () => {
+      if (viewportSyncRafId !== null) {
+        cancelAnimationFrame(viewportSyncRafId);
+        viewportSyncRafId = null;
+      }
+    };
 
     const cancelViewportPinRaf = () => {
       if (viewportPinRafId !== null) {
@@ -195,14 +203,26 @@ export default function ChatBot() {
     };
 
     const syncMobileModalGeometry = () => {
-      const modal = modalRef.current;
-      if (!modal) return;
-      if (!mobileQuery.matches || !vv) {
-        clearInlineModalOverrides();
-        return;
-      }
-      modal.style.height = `${vv.height}px`;
-      modal.style.top = `${vv.offsetTop}px`;
+      cancelViewportSyncRaf();
+      viewportSyncRafId = requestAnimationFrame(() => {
+        viewportSyncRafId = null;
+        const modal = modalRef.current;
+        if (!modal) return;
+        if (!mobileQuery.matches || !vv) {
+          clearInlineModalOverrides();
+          return;
+        }
+
+        const needsManualViewport =
+          Math.abs(window.innerHeight - vv.height) > 2 || vv.offsetTop > 0;
+
+        if (needsManualViewport) {
+          modal.style.height = `${vv.height}px`;
+          modal.style.top = `${vv.offsetTop}px`;
+        } else {
+          clearInlineModalOverrides();
+        }
+      });
     };
 
     const handleVisualViewportResize = () => {
@@ -238,6 +258,7 @@ export default function ChatBot() {
     };
 
     const detachMobileObservers = () => {
+      cancelViewportSyncRaf();
       cancelViewportPinRaf();
       cancelFocusPinTimers();
       vv?.removeEventListener("resize", handleVisualViewportResize);
@@ -831,7 +852,7 @@ export default function ChatBot() {
         <div
           ref={modalRef}
           data-winter="modal" /* WINTER-TEMP */
-          className="fixed top-0 left-0 right-0 h-[100dvh] w-full sm:top-auto sm:left-auto sm:bottom-24 sm:right-6 z-50 sm:w-[410px] sm:h-[580px] sm:max-h-[80vh] flex flex-col rounded-none sm:rounded-2xl bg-zinc-950 sm:bg-zinc-950/95 border-0 sm:border sm:border-zinc-800/90 sm:shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl overflow-hidden animate-in fade-in sm:slide-in-from-bottom-4 duration-200"
+          className="fixed inset-0 w-full sm:inset-auto sm:bottom-24 sm:right-6 z-50 sm:w-[410px] sm:h-[580px] sm:max-h-[80vh] flex flex-col rounded-none sm:rounded-2xl bg-zinc-950 sm:bg-zinc-950/95 border-0 sm:border sm:border-zinc-800/90 sm:shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl overflow-hidden transition-none sm:transition-all animate-in fade-in sm:slide-in-from-bottom-4 duration-200"
         >
           {/* Header */}
           <div
