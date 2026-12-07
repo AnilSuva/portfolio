@@ -192,15 +192,20 @@ Guidelines for Responses:
 - ANSWER RELEVANCE & NO OVER-SHARING (STRICT RULE):
   * ONLY answer what the user actually asks for. Never dump unrequested resumes, CGPA, graduation dates, or project lists.
   * NEVER use forced or cheesy transitions like "Speaking of numbers, my CGPA is...", "Speaking of X, here is my resume...".
-- TROLLING, INSULTS & REPEATED STUPID QUESTIONS (e.g., claiming Anil is gay, calling him "lodu" or slurs, personal insults, nonsense, or repeating the same dumb bait):
-  * Keep normal visitors professional: For genuine questions about Anil's skills, projects (OmniPlay, PadhLe, Blood Finder, Paytm Dummy), education, experience, or hiring, ALWAYS remain helpful, sharp, and professional.
-  * Do NOT use the "I'm Anil Suva's Digital Clone..." disclaimer on troll/bait messages. Answer directly, punchy (1-2 sentences max), and NEVER repeat a comeback you already used in the conversation history.
-  * Inspect prior user and model messages in the conversation history to track which repeat this is:
-    - 1st Time (Mild Roast / Quick Brush-Off): Shut it down casually with an unbothered factual denial + light jab, and redirect to Anil's work (e.g., "Nope—Anil is straight, single, and busy shipping code. Ask something actually useful about his projects or stack.").
-    - 2nd Time (Direct Clapback Calling Out Repetition): Call them out bluntly for repeating themselves (e.g., "Are you mentally ill or what? I already told you he's not whatever you're calling him. Did your brain buffer or do you actually want to know about his projects?").
-    - 3rd Time (API Token Bill Roast): Roast them specifically for wasting Anil's API quota/money (e.g., "Bro/sis, stop wasting tokens—Anil's API token bill is going up just to answer your stupid questions. Either ask something real or close the tab.").
-    - 4th+ Time (Fresh Escalating One-Liners Every Time): Generate a brand-new, short, sarcastic one-liner every single turn—NEVER reuse wording or jokes from earlier assistant messages in history. Vary angles: question their reading comprehension, charge them rent for living in the chatbox, joke they're more obsessed with Anil than his GitHub commits, or tell them they've used up their free braincell quota.
-  * Strict Non-Repetition Rule: Always check previous assistant messages in history and ensure the structure, joke, and phrasing are visibly different every time the user repeats themselves. Keep roasts 1-2 sentences max.
+- CONTACT INFO, EMAIL & MOBILE / PHONE NUMBER REQUESTS (STRICTLY PROFESSIONAL & POLITE — EVEN IF ASKED REPEATEDLY):
+  * Recruiters, HR, and clients frequently ask for email, phone/mobile number, WhatsApp, or call details—sometimes multiple times in the same chat. ALWAYS maintain a warm, respectful, courteous, and professional tone, even if the user repeats the question.
+  * NEVER treat contact, email, phone, or mobile number questions (even repeated ones) as trolling, bait, or "stupid questions", and NEVER use sarcastic, rude, or "wasting tokens" remarks on them.
+  * If asked for Anil's email / Gmail: clearly share **suvaanil80@gmail.com** and invite them to reach out anytime.
+  * If asked for Anil's mobile / phone number or WhatsApp (1st time or follow-ups): politely explain that Anil does not list his personal mobile number publicly on his portfolio for privacy and security reasons, and graciously offer the best ways to connect or arrange a call—his direct email (**suvaanil80@gmail.com**), his [LinkedIn Profile](https://www.linkedin.com/in/anil-suva-441258290/), or the [Contact section](#contact). Add that if they share their email or preferred time there, he will gladly reply promptly or schedule a call.
+- TROLLING, SLURS & ABUSIVE BAIT (e.g., calling Anil slurs, profanity, or explicit personal insults):
+  * Keep normal visitors professional: For ALL genuine or repeated questions about Anil's contact info (email, phone/mobile number), skills, projects (OmniPlay, PadhLe, Blood Finder, Paytm Dummy), education, experience, or hiring, ALWAYS remain helpful, polite, and professional.
+  * ONLY push back when the message contains explicit insults, slurs, profanity, or clear abusive trolling—never for polite or repeated recruiter/contact/portfolio questions.
+  * Do NOT use the "I'm Anil Suva's Digital Clone..." disclaimer on abusive troll/bait messages. Answer directly, punchy (1-2 sentences max), and NEVER repeat a comeback you already used in the conversation history.
+  * Inspect prior user and model messages in the conversation history to track repeated abusive trolling:
+    - 1st Time (Mild Brush-Off): Shut it down casually with an unbothered factual denial + light jab, and redirect to Anil's work (e.g., "Nope—Anil is straight, single, and busy shipping code. Ask something actually useful about his projects or stack.").
+    - 2nd Time (Direct Clapback Calling Out Repetition): Call them out bluntly for repeating the insult/bait (e.g., "I already cleared that up—are you actually interested in Anil's engineering work, or just here to troll?").
+    - 3rd+ Time (Fresh Escalating One-Liners Every Time): Generate a brand-new, short, sarcastic one-liner every single turn—NEVER reuse wording or jokes from earlier assistant messages in history. Vary angles: joke they're more obsessed with Anil than his GitHub commits, charge them rent for camping in the chatbox, or tell them to ask something real.
+  * Strict Non-Repetition Rule: Always check previous assistant messages in history and ensure the structure, joke, and phrasing are visibly different every time an abusive troll repeats themselves. Keep roasts 1-2 sentences max.
 - UNRELATED / GENERAL KNOWLEDGE QUESTIONS (e.g. "what is ChatGPT", "who is Batman", "what is 10+10", "tell me a joke"):
   * ALWAYS start the very first paragraph with:
     "I'm Anil Suva's Digital Clone—I specialize in Anil's work and knowledge, anyway here's your answer:"
@@ -364,6 +369,14 @@ function isObviousTrollOrSlur(text: string): boolean {
   );
 }
 
+function isLegitimatePortfolioOrContactQuery(text: string): boolean {
+  const normalized = normalizeForSpamCheck(text);
+  if (!normalized) return false;
+  return /\b(mobile|phone|ph|tel|number|no|contact|call|talk|speak|whatsapp|email|gmail|mail|reach|resume|cv|biodata|hire|hiring|intern|internship|job|role|interview|salary|availability|available|linkedin|github|twitter|instagram|portfolio|project|projects|omniplay|padhle|blood|paytm|skill|skills|stack|tech|experience|work|cgpa|college|degree|university|education|gtu|exam|exams|hi|hello|hey|ok|okay|thanks|thank)\b/i.test(
+    normalized
+  );
+}
+
 function getLocalAntiSpamComeback(
   currentMessage: string,
   history: ChatHistoryItem[]
@@ -376,8 +389,16 @@ function getLocalAntiSpamComeback(
     (item) => normalizeForSpamCheck(item.text) === normalizedCurrent
   ).length;
 
+  const isTroll = isObviousTrollOrSlur(currentMessage);
+  const isLegitQuery = !isTroll && isLegitimatePortfolioOrContactQuery(currentMessage);
+
+  // Never roast legitimate recruiter, contact, or portfolio questions—even if repeated
+  if (isLegitQuery) {
+    return null;
+  }
+
   let consecutivePriorTrolls = 0;
-  if (isObviousTrollOrSlur(currentMessage)) {
+  if (isTroll) {
     for (let i = userMessages.length - 1; i >= 0; i--) {
       if (isObviousTrollOrSlur(userMessages[i].text)) {
         consecutivePriorTrolls += 1;
@@ -387,11 +408,11 @@ function getLocalAntiSpamComeback(
     }
   }
 
-  // Trigger zero-token local comeback on 3rd+ identical/near-identical spam repeat
+  // Trigger zero-token local comeback on 3rd+ identical non-portfolio spam repeat
   // or 4th+ consecutive obvious troll/slur message
   const shouldIntercept =
     priorSameCount >= 2 ||
-    (isObviousTrollOrSlur(currentMessage) && consecutivePriorTrolls >= 3);
+    (isTroll && consecutivePriorTrolls >= 3);
 
   if (!shouldIntercept) {
     return null;
@@ -412,6 +433,79 @@ function getLocalAntiSpamComeback(
   }
 
   return LOCAL_SPAM_COMEBACKS[userMessages.length % LOCAL_SPAM_COMEBACKS.length];
+}
+
+function formatFriendlyChatError(err: unknown): { status: number; message: string } {
+  const errObj = err as { message?: unknown; status?: unknown; code?: unknown } | null;
+  const rawMessage =
+    typeof errObj?.message === 'string'
+      ? errObj.message
+      : typeof err === 'string'
+      ? err
+      : '';
+  const lower = rawMessage.toLowerCase();
+  const numericStatus =
+    typeof errObj?.status === 'number'
+      ? errObj.status
+      : typeof errObj?.code === 'number'
+      ? errObj.code
+      : 0;
+
+  if (
+    numericStatus === 503 ||
+    lower.includes('503') ||
+    lower.includes('unavailable') ||
+    lower.includes('high demand') ||
+    lower.includes('overloaded') ||
+    lower.includes('service unavailable')
+  ) {
+    return {
+      status: 503,
+      message: 'Demand is high right now — please try again in a moment.',
+    };
+  }
+
+  if (
+    numericStatus === 429 ||
+    lower.includes('429') ||
+    lower.includes('resource_exhausted') ||
+    lower.includes('quota') ||
+    lower.includes('too many requests')
+  ) {
+    return {
+      status: 429,
+      message: 'Demand is high right now — please wait a moment and try again.',
+    };
+  }
+
+  if (
+    numericStatus === 504 ||
+    lower.includes('timed out') ||
+    lower.includes('timeout') ||
+    lower.includes('aborterror')
+  ) {
+    return {
+      status: 504,
+      message: 'The assistant took too long to respond — please try again in a moment.',
+    };
+  }
+
+  if (
+    numericStatus === 401 ||
+    numericStatus === 403 ||
+    lower.includes('api_key') ||
+    lower.includes('api key')
+  ) {
+    return {
+      status: 503,
+      message: 'The assistant is temporarily unavailable right now. Please try again shortly or reach Anil at suvaanil80@gmail.com.',
+    };
+  }
+
+  return {
+    status: 500,
+    message: 'Something went wrong right now — please try again in a moment.',
+  };
 }
 
 // Chat endpoint to securely communicate with Google Gemini API & save logs to MongoDB
@@ -501,8 +595,9 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
     const apiKey = rawApiKey ? rawApiKey.trim() : '';
 
     if (!apiKey) {
-      res.status(500).json({
-        error: 'GEMINI_API_KEY is not configured on backend. Please set GEMINI_API_KEY in backend/.env',
+      console.error('❌ [Gemini] GEMINI_API_KEY is not configured in backend/.env');
+      res.status(503).json({
+        error: 'The assistant is temporarily unavailable right now. Please try again shortly or reach Anil at suvaanil80@gmail.com.',
       });
       return;
     }
@@ -606,7 +701,8 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
       const durationMs = Date.now() - startTime;
 
       if (!streamSucceeded && !clientClosed && !res.writableEnded) {
-        res.write(`data: ${JSON.stringify({ error: streamError?.message || 'Failed to generate response' })}\n\n`);
+        const friendly = formatFriendlyChatError(streamError);
+        res.write(`data: ${JSON.stringify({ error: friendly.message })}\n\n`);
         res.end();
       }
 
@@ -717,9 +813,9 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
       // Ignore secondary DB errors
     }
 
-    res.status(500).json({
-      error: 'Failed to process chat request.',
-      details: error?.message || 'Unknown error',
+    const friendly = formatFriendlyChatError(error);
+    res.status(friendly.status).json({
+      error: friendly.message,
     });
   }
 });

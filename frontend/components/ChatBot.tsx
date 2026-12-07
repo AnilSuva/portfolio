@@ -54,6 +54,45 @@ function getFormattedTime(): string {
   return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
+function sanitizeChatErrorMessage(rawMessage?: string): string {
+  const trimmed = (rawMessage || "").trim();
+  const lower = trimmed.toLowerCase();
+
+  if (
+    !trimmed ||
+    trimmed.startsWith("{") ||
+    lower.includes('"error"') ||
+    lower.includes("503") ||
+    lower.includes("unavailable") ||
+    lower.includes("high demand") ||
+    lower.includes("overloaded") ||
+    lower.includes("429") ||
+    lower.includes("resource_exhausted") ||
+    lower.includes("quota")
+  ) {
+    return "Demand is high right now — please try again in a moment.";
+  }
+
+  if (
+    lower.includes("timed out") ||
+    lower.includes("timeout") ||
+    lower.includes("aborterror")
+  ) {
+    return "The assistant took too long to respond — please try again in a moment.";
+  }
+
+  if (
+    lower.includes("failed to fetch") ||
+    lower.includes("networkerror") ||
+    lower.includes("load failed") ||
+    lower.includes("gemini_api_key")
+  ) {
+    return "Unable to reach the assistant right now — please try again in a moment.";
+  }
+
+  return trimmed;
+}
+
 const INITIAL_MESSAGE: Message = {
   id: "welcome-msg",
   role: "model",
@@ -561,15 +600,15 @@ export default function ChatBot() {
           setStreamingMessageId(null);
 
           if (streamErrorMsg) {
-            const errText = streamErrorMsg;
+            const errText = sanitizeChatErrorMessage(streamErrorMsg);
             setMessages((prev) =>
               prev.map((msg) =>
                 msg.id === botMessageId
                   ? {
                       ...msg,
                       text: streamTargetRef.current
-                        ? `${streamTargetRef.current}\n\n⚠️ *Response interrupted: ${errText}*`
-                        : `⚠️ **Could not connect**: ${errText}`,
+                        ? `${streamTargetRef.current}\n\n⚠️ *Response interrupted — ${errText}*`
+                        : `⚠️ ${errText}`,
                       isError: true,
                     }
                   : msg
@@ -611,9 +650,7 @@ export default function ChatBot() {
       const errorMessage: Message = {
         id: createMessageId("err"),
         role: "model",
-        text: `⚠️ **Could not connect**: ${
-          err?.message || "Make sure the backend server is running and your `GEMINI_API_KEY` is configured."
-        }`,
+        text: `⚠️ ${sanitizeChatErrorMessage(err?.message)}`,
         timestamp: getFormattedTime(),
         isError: true,
       };
