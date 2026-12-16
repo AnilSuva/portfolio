@@ -31,8 +31,8 @@ const RECRUITER_PROMPTS = [
     prompt: "Give me a concise 30-second recruiter pitch on Anil's strengths and projects.",
   },
   {
-    label: "🕹️ OmniPlay 15-Game Architecture",
-    prompt: "Explain OmniPlay's cartridge plugin architecture, multiplayer anti-cheat, and 15-game lineup.",
+    label: "🕹️ OmniPlay 16-Game Architecture",
+    prompt: "Explain OmniPlay's cartridge plugin architecture, 2–12P UNO No Mercy, and 16-game lineup.",
   },
   {
     label: "🛡️ Multiplayer Anti-Cheat & WS",

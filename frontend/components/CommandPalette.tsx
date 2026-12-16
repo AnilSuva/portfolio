@@ -133,13 +133,13 @@ export default function CommandPalette() {
       {
         id: "ai-omniplay",
         group: "AI Digital Clone",
-        title: "Ask About OmniPlay Architecture & 15 Games",
-        subtitle: "Cartridge plugin engine, Fastify /ws & UNO No Mercy rules",
-        keywords: "omniplay games phaser websocket multiplayer architecture anti cheat",
+        title: "Ask About OmniPlay Architecture & 16 Games",
+        subtitle: "Cartridge plugin engine, Fastify /ws, 2–12P UNO No Mercy & PWA",
+        keywords: "omniplay games phaser websocket multiplayer architecture anti cheat pwa light fingers",
         icon: "sparkles",
         action: () =>
           openPortfolioChat(
-            "Explain OmniPlay's cartridge plugin architecture, multiplayer anti-cheat, and 15-game lineup."
+            "Explain OmniPlay's cartridge plugin architecture, 2–12P UNO No Mercy, and 16-game lineup."
           ),
       },
       {
@@ -192,7 +192,7 @@ export default function CommandPalette() {
         id: "nav-projects",
         group: "Navigate",
         title: "03. Selected Work",
-        subtitle: "OmniPlay (15 games), PadhLe, Blood Finder, Paytm Dummy",
+        subtitle: "OmniPlay (16 games), PadhLe, Blood Finder, Paytm Dummy",
         keywords: "projects work portfolio padhle",
         icon: "hash",
         action: () => navigateTo("projects"),

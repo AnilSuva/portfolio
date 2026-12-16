@@ -124,80 +124,80 @@ export const projects: ProjectItem[] = [
   {
     slug: "omniplay",
     title: "OmniPlay",
-    highlightBadge: "15 Live Games · WS",
+    highlightBadge: "16 Playable Games · PWA",
     tagline: "Mobile-first multiplayer & 60 FPS arcade web platform",
-    description: "A mobile-first web gaming platform hosting 15 live board, card, and 60 FPS arcade games. Built with a cartridge plugin engine, pure TypeScript game reducers, Alpha-Beta Minimax AI bots, and authoritative Fastify WebSocket real-time multiplayer.",
+    description: "A mobile-first, offline-capable PWA gaming platform hosting 16 instant playable board, card, and 60 FPS arcade games. Built with a cartridge plugin engine, 2–12 player UNO No Mercy, Alpha-Beta Minimax bots, and authoritative Fastify WebSocket multiplayer.",
     technologies: [
-      "Next.js",
-      "React",
+      "Next.js 16",
+      "React 19",
       "TypeScript",
       "Phaser 4",
-      "Fastify",
-      "WebSockets",
+      "Fastify WebSockets",
       "Zod",
-      "Tailwind CSS",
+      "Tailwind CSS v4",
       "Minimax AI",
+      "PWA",
     ],
     matchedSkills: ["JavaScript", "TypeScript", "HTML5", "CSS3", "Tailwind", "React", "Next.js", "Node.js", "Git", "GitHub"],
-    metrics: ["15 Live Games", "Phaser 4 + React", "Fastify /ws", "Alpha-Beta AI"],
+    metrics: ["16 Playable Games", "2–12P UNO No Mercy", "Fastify /ws", "Offline PWA"],
     architectureFlow: [
       {
         layer: "Platform Shell",
-        title: "GameContainer & HUD",
-        detail: "Unified lifecycle (pre-game -> config -> playing -> finished), PauseModal, turn glow & pooled Web Audio SoundManager.",
+        title: "GameContainer, Stage & PWA",
+        detail: "100dvh AspectRatioStage scaling, Screen Wake Lock, pooled Web Audio + haptics, 4-color turn glow & offline sw.js.",
       },
       {
         layer: "Cartridge Layer",
         title: "GAME_MANIFESTS + CARTRIDGE_MAP",
-        detail: "React.lazy cartridges wrapping pure framework-free TS reducers, Web Worker AI (Connect Four), and dynamic Phaser 4 engines.",
+        detail: "React.lazy cartridges wrapping pure TS logic/ modules, Web Worker AI, HTML5 2D Canvas & Phaser 4 engines.",
       },
       {
         layer: "Multiplayer Server",
         title: "Fastify 5 /ws + GameAdapter",
-        detail: "Zod-validated (32KB cap) JSON WebSocket protocol, token-bucket rate limits, 6-char rooms, 32-byte tokens & authoritative validation.",
+        detail: "Zod-validated JSON WebSockets, 6-char ?room=CODE invites, Quick Reactions, rematch state & authoritative validation.",
       },
     ],
     engineeringHighlights: [
-      "Cartridge Plugin Pattern keeps the platform shell decoupled via a shared GameHostProps / IGameController contract.",
-      "Board game rules live in zero-dependency TypeScript reducers reused identically across UI, Web Workers, and backend adapters.",
-      "Authoritative anti-cheat: hidden per-player hand projection in UNO No Mercy and server-side BFS seal-off checks in Wall Maze.",
-      "Per-game lifecycle resilience: 30s reconnect grace for 2P games; immediate disconnect removal + 2-min AFK kick timer in UNO No Mercy.",
-      "Mobile-first 60 FPS execution: strict 100dvh lock, touch-action: none, DPR clamped to 2.0, and deterministic WebGL teardown.",
+      "Cartridge Plugin Pattern decouples the shell via GameHostProps / IGameController and React.lazy code-splitting, keeping Phaser 4 out of initial & board-game chunks.",
+      "Framework-free pure TypeScript logic/ modules run identically across UI, off-main-thread Web Workers (Connect Four), and server GameAdapters.",
+      "Authoritative multiplayer: 2–12P UNO No Mercy scales dynamically from 168 to 336 cards with hidden hands, Color Roulette, and 2-min AFK kick; Wall Maze enforces server BFS seal-off checks.",
+      "Zero-friction room UX: 1-tap ?room=CODE Web Share invites, silent /health wake-up pre-warming, ephemeral Quick Reaction emojis, mutual 2P rematch & 30s reconnect grace.",
+      "Mobile-first & offline PWA: AspectRatioStage scaling, fullscreen navigationUI, Wake Lock, pooled Web Audio + haptics, localStorage personal bests & sw.js offline Local/Bot play.",
     ],
-    catalogTabLabel: "15-Game Lineup",
+    catalogTabLabel: "16-Game Lineup",
     catalogGroups: [
       {
         name: "Board & Card Games (7 — React DOM / SVG)",
         items: [
           {
             name: "UNO No Mercy",
-            modes: "Online-Only · 2–6 Players",
-            summary: "168-card edition (+2, +4, Wild +6/+10, Color Roulette, Discard All, Skip Everyone, 7/0 swaps, Mercy Rule), custom host lobby rules, clockwise turn seating, hidden hands & 2m AFK kick.",
+            modes: "Online-Only · 2–12 Players",
+            summary: "168-card edition auto-scaling to a 336-card double deck for 7–12 players (+2, colored +4, Wild +6/+10, Color Roulette, 7 swap, 0 CW/CCW rotate, Mercy Rule), custom host rules, hidden hands & 2m AFK kick.",
           },
           {
             name: "Chain Reaction",
             modes: "Local 2P · vs Bot · Online 2P",
-            summary: "6x8 orb grid exploding at critical mass (2/3/4) in cascading enemy-converting waves with Alpha-Beta Minimax bot.",
+            summary: "6x8 orb grid exploding at critical mass (2/3/4) in cascading enemy-converting waves with Alpha-Beta Minimax AI.",
           },
           {
             name: "Wall Maze (Quoridor)",
             modes: "Local 2P · vs Bot · Online 2P",
-            summary: "9x9 race with 10 walls/player, strict BFS seal-off validation, BFS AI & mobile preview-to-confirm wall placement.",
+            summary: "9x9 strategic race with 2-cell walls validated by strict BFS pathfinding so no player can ever be sealed off, plus BFS AI.",
           },
           {
             name: "Tic-Tac-Toe",
             modes: "Local 2P · vs Bot · Online 2P",
-            summary: "Alpha-Beta Minimax AI across 3 calibrated difficulty tiers.",
+            summary: "Alpha-Beta Minimax AI across 3 calibrated difficulty tiers with tactile neighbor recoil physics.",
           },
           {
             name: "Connect Four",
             modes: "Local 2P · vs Bot · Online 2P",
-            summary: "Off-main-thread Web Worker Minimax AI paired with smooth disc drop physics.",
+            summary: "Off-main-thread Web Worker Minimax AI paired with unified disc drop physics.",
           },
           {
             name: "Checkers",
             modes: "Local 2P · vs Bot · Online 2P",
-            summary: "8x8 draughts featuring forced multi-jumps, king promotions, and Minimax AI.",
+            summary: "8x8 draughts featuring forced multi-jumps, kings, and Minimax AI.",
           },
           {
             name: "Dots & Boxes",
@@ -207,7 +207,7 @@ export const projects: ProjectItem[] = [
         ],
       },
       {
-        name: "Arcade Games (7 — Phaser 4 WebGL/Canvas & React)",
+        name: "Arcade Games (8 — Phaser 4, Canvas & React)",
         items: [
           {
             name: "Brick Blast",
@@ -222,47 +222,47 @@ export const projects: ProjectItem[] = [
           {
             name: "Knife Thrower",
             modes: "Phaser 4 · Local 2P · vs Bot",
-            summary: "Head-to-head spinning trunk timing duel with variable rotation speed profiles.",
+            summary: "Head-to-head spinning trunk timing duel with variable rotation profiles.",
           },
           {
             name: "Star Catcher",
             modes: "Phaser 4 · Local / Bot / Online 2P",
-            summary: "Zero-gravity space dogfight with screen wrap, black hole gravity wells & drifting asteroids.",
+            summary: "Zero-gravity space dogfight with screen wrap, asteroids, and black holes.",
           },
           {
             name: "Dodge Arena",
             modes: "Phaser 4 · Local / Bot / Online 2P",
-            summary: "Seeded PRNG survival hazard waves combining lasers, falling strikes, and bouncing orbs.",
+            summary: "Seeded PRNG survival hazard waves combining lasers, strikes, and bouncing orbs.",
           },
           {
             name: "Mini Golf Duel",
             modes: "Phaser 4 · Local / Bot / Online 2P",
-            summary: "Drag-to-aim physics across 3 distinct courses with bank shots and course hazards.",
+            summary: "3-hole courses with two-step Angle -> Horizontal Power Bar controls and bank physics.",
           },
           {
             name: "Typing Race",
-            modes: "React DOM/SVG · Online 2P",
-            summary: "Real-time WPM and accuracy sprint rendered on a live dual-lane race track.",
+            modes: "React DOM/SVG · vs Ghost Bot · Online 2P",
+            summary: "Real-time WPM and accuracy sprint with difficulty-scaled Ghost Bot pacing.",
+          },
+          {
+            name: "Light Fingers",
+            modes: "HTML5 2D Canvas · Local 2P Multi-Touch · vs Bot",
+            summary: "Multi-touch pointer-capture grab, pull, and contested banknote rip duel.",
           },
         ],
       },
       {
-        name: "Utility & Upcoming Pipeline",
+        name: "Party & Utility Tools (1)",
         items: [
           {
-            name: "Spin Wheel (Live)",
+            name: "Spin Wheel",
             modes: "React DOM/SVG · Group Picker",
-            summary: "Custom participant wheel with smooth deceleration physics and boundary tick audio.",
-          },
-          {
-            name: "Staged & Planned Titles",
-            modes: "Roadmap",
-            summary: "Light Fingers (built HTML5 Canvas multi-touch reflex duel staged for release), plus Chess and Archery planned.",
+            summary: "Custom participant wheel with peg flapper deflection physics and boundary tick audio.",
           },
         ],
       },
     ],
-    clonePrompt: "Explain OmniPlay's cartridge plugin architecture, multiplayer anti-cheat, and 15-game lineup.",
+    clonePrompt: "Explain OmniPlay's cartridge plugin architecture, 2–12P UNO No Mercy, and 16-game lineup.",
     githubUrl: "https://github.com/AnilSuva/games-frontend",
     liveUrl: "https://games.anilsuva.com",
   },
@@ -459,7 +459,7 @@ export const projects: ProjectItem[] = [
 
 export const nowSnapshot = {
   building: [
-    "Refining OmniPlay (15 live games) & staging Light Fingers (HTML5 Canvas multi-touch duel)",
+    "Shipping OmniPlay updates (16 playable games, 2–12P UNO No Mercy & offline PWA)",
     "Deepening DevOps (Docker) and exploring Web3 architectures",
   ],
   academic: {

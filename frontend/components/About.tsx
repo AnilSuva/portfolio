@@ -93,10 +93,10 @@ export default function About() {
               </div>
               <div className="pt-3 border-t border-zinc-800/60 flex flex-wrap gap-2">
                 <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-zinc-950/60 border border-zinc-800 text-zinc-400">
-                  15 Live Games
+                  16 Playable Games
                 </span>
                 <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-zinc-950/60 border border-zinc-800 text-zinc-400">
-                  Light Fingers Staged
+                  2–12P UNO &amp; PWA
                 </span>
                 <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-zinc-950/60 border border-zinc-800 text-zinc-400">
                   Docker &amp; Web3

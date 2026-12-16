@@ -71,7 +71,7 @@ export default function Image() {
               color: "#34d399",
             }}
           >
-            OmniPlay (15 Live Games)
+            OmniPlay (16 Playable Games)
           </span>
           <span
             style={{
