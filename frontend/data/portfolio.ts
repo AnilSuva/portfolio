@@ -463,9 +463,9 @@ export const nowSnapshot = {
     "Deepening DevOps (Docker) and exploring Web3 architectures",
   ],
   academic: {
-    status: "7th Semester · B.E. IT (GTU)",
+    status: "7th Sem Exams Completed · B.E. IT (GTU)",
     cgpa: "7.24 CGPA",
-    availability: "Exams end Dec 14, 2026 — Open to Intern & Junior Dev roles immediately after",
+    availability: "Exams completed — Free & available immediately for Intern or Junior Dev roles",
   },
   creative: {
     editing: "After Effects, DaVinci Resolve & Premiere Pro",
