@@ -180,7 +180,7 @@ Key Projects & Direct Links:
    - Technologies: React 19, TypeScript, React Router (react-router-dom), Vite 8, Rollup manual vendor chunk splitting, Tailwind CSS v4, Lucide React, KaTeX, Custom SVG, Context + custom hooks + localStorage, Vercel
 
 Contact & Social Links:
-- Resume / CV (Google Drive): https://drive.google.com/file/d/1MhFxAAL8MWO9-SuPCAWlWf4P4CZneuZE/view?usp=drive_link
+- Resume / CV (Google Drive): https://drive.google.com/file/d/1oo2TsEOenkCAfqBZ1h3pTcmXcBLvnlqu/view?usp=sharing
 - Email: suvaanil80@gmail.com
 - GitHub Profile: https://github.com/anilsuva
 - LinkedIn Profile: https://www.linkedin.com/in/anil-suva-441258290/
