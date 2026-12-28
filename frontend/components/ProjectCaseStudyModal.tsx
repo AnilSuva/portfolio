@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Layers,
   Gamepad2,
+  Laptop,
   BookOpen,
   Cpu,
   CheckCircle2,
@@ -133,6 +134,8 @@ export default function ProjectCaseStudyModal({
             >
               {project.slug === "omniplay" ? (
                 <Gamepad2 className="w-3.5 h-3.5" />
+              ) : project.slug === "laptop-builder" ? (
+                <Laptop className="w-3.5 h-3.5" />
               ) : (
                 <BookOpen className="w-3.5 h-3.5" />
               )}
@@ -218,7 +221,7 @@ export default function ProjectCaseStudyModal({
             </>
           ) : (
             <div className="space-y-5">
-              {/* Category Pill Selector for OmniPlay */}
+              {/* Category Pill Selector */}
               <div className="flex flex-wrap gap-2">
                 {project.catalogGroups?.map((group, idx) => (
                   <button

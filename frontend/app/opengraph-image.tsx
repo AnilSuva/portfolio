@@ -81,7 +81,7 @@ export default function Image() {
               border: "1px solid #27272a",
             }}
           >
-            PadhLe
+            Laptop Builder
           </span>
           <span
             style={{
